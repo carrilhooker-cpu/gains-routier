@@ -115,7 +115,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <h2>À propos</h2>
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.2 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.3 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -267,6 +267,11 @@ $('wgo').onclick=()=>{$('set').open=true;$('set').scrollIntoView();$('s-r').focu
 $('wok').onclick=()=>{save('settings');$('wel').hidden=true};
 $('bc').onclick=async()=>{const v=JSON.stringify({days,S});$('bk').value=v;try{await navigator.clipboard.writeText(v);$('bm').textContent='Sauvegarde copiée.'}catch{$('bk').select();$('bm').textContent='Sélectionnez le texte et copiez-le.'}};
 $('br').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o.days!=='object'||!o.days)throw 0;clean(o);save('settings');$('wel').hidden=true;go(sel);sets();$('bm').textContent=Object.keys(days).length+' jours restaurés.'}catch{$('bm').textContent='Ce texte n’est pas une sauvegarde valide.'}};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){
+ const sw=navigator.serviceWorker;let had=!!sw.controller;
+ // nouvelle version : recharger une fois, les jours sont déjà enregistrés
+ sw.addEventListener('controllerchange',()=>{if(had)location.reload();had=true});
+ sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+}
 }
 </script></body></html>
