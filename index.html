@@ -63,7 +63,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 #ty{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ct{grid-template-columns:1fr 1fr;max-width:420px;margin-top:8px}.ct small{display:block;font-weight:400;font-size:14px}
 #cb{display:block;width:100%;margin-top:10px;font-weight:600;border-color:#fff6}
-.big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.big small{font-size:20px;font-weight:600;white-space:nowrap}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
 /* 16px minimum : en dessous, l'iPhone zoome sur le champ */
 input,select,textarea{font-size:16px!important}
 #msg{min-height:24px;font-size:15px}
@@ -107,7 +107,7 @@ input,select,textarea{font-size:16px!important}
 <div><h2>Détail du jour</h2><dl id="dd"></dl></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="in two">
-<div><h2>Heures de la semaine</h2><div id="hw"></div></div><div><h2>Heures du mois</h2><div id="hm"></div></div>
+<div><h2>Heures de la semaine</h2><p class="s" style="margin:0 0 8px">Entre parenthèses, les heures en centièmes, comme sur la fiche de paie : 30 minutes = 0,50 h.</p><div id="hw"></div></div><div><h2>Heures du mois</h2><div id="hm"></div></div>
 </div></section>
 <section class="band zone"><div class="in two">
 <div><h2>Semaine</h2><dl id="wd"></dl></div>
@@ -125,7 +125,7 @@ input,select,textarea{font-size:16px!important}
 <p>Cette application a été imaginée et développée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider ses collègues à suivre leurs heures et leur salaire.</p>
 <p><strong>Confidentialité :</strong> vos heures et votre salaire ne sont ni envoyés ni enregistrés sur un serveur. Ils restent uniquement sur votre téléphone. Personne d’autre que vous ne peut les voir, pas même le créateur de l’application.</p>
 <p><strong>Avertissement :</strong> cette application donne seulement une estimation. Elle n’a aucune valeur officielle et ne peut pas servir de preuve. Seuls les documents officiels, comme votre bulletin de paie, font foi.</p>
-<small>Version 1.18 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.19 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -136,6 +136,8 @@ const off=x=>x?.k==='p'||x?.k==='f'||x?.k==='r';
 const eur=x=>x.toLocaleString('fr-FR',{style:'currency',currency:'EUR',useGrouping:true});
 const tx=x=>x.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:4})+' €';
 const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+// heures en centièmes, comme sur la fiche de paie
+const dec=h=>h.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' h';
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -210,7 +212,7 @@ function warn(x,o){const a=mins(x.a);let z=mins(x.z);if(a===null||z===null)retur
 function hours(ks,base,top){const c={t:0,n:0,p:0,f:0,dt:0,dp:0,df:0};
  for(const k of ks){const o=info(days[k],at(k));if(!o.ok)continue;const q=days[k].k==='p'?'p':days[k].k==='f'?'f':'t';c[q]+=o.h;c['d'+q]++;c.n+=o.n}
  const h=c.t+c.p+c.f,left=h<base?'Encore '+hm(base-h)+' avant '+base+' h':h<top?hm(h-base)+' au-delà de '+base+' h. Encore '+hm(top-h)+' avant +'+S.p2+' %':hm(h-top)+' à +'+S.p2+' % (au-delà de '+top+' h)';
- return`<p class="big">${hm(h)}</p><div class="bar"><i style="width:${Math.min(100,h/top*100)}%"></i></div><p class="s" style="margin:0 0 8px">${left}</p><dl>`+row('Travail',hm(c.t),c.dt+' j')+(c.dp?row('Congés',hm(c.p),c.dp+' j'):'')+(c.df?row('Fériés',hm(c.f),c.df+' j'):'')+row('Dont heures de nuit',hm(c.n))+'</dl>'}
+ return`<p class="big">${hm(h)} <small>(${dec(h)})</small></p><div class="bar"><i style="width:${Math.min(100,h/top*100)}%"></i></div><p class="s" style="margin:0 0 8px">${left}</p><dl>`+row('Travail',hm(c.t),c.dt+' j, '+dec(c.t))+(c.dp?row('Congés',hm(c.p),c.dp+' j, '+dec(c.p)):'')+(c.df?row('Fériés',hm(c.f),c.df+' j, '+dec(c.f)):'')+row('Dont heures de nuit',hm(c.n),dec(c.n))+'</dl>'}
 function draw(){
  const w=week(sel),o=w.d[sel],m=monday(sel),M=month(sel),R=rates(S=at(sel));sets();
  $('dep').textContent='Valeurs '+(/^[aoé]/.test(fmt(sel,{month:'long'}))?'d’':'de ')+fmt(sel,{month:'long',year:'numeric'})+'. Une modification s’applique à partir de ce mois : les mois précédents gardent leurs valeurs. Pour corriger un mois passé, ouvrez d’abord l’une de ses journées.';
@@ -227,7 +229,7 @@ function draw(){
  const mn=fmt(sel,{month:'long',year:'numeric'});$('mt').textContent=mn[0].toUpperCase()+mn.slice(1);
  const wl=weeks(sel),any=wl.some(x=>x.h>0),fin=monthEnd(sel),done=iso(new Date())>=fin;
  let run=0;const list=wl.map(x=>{const v=x.net+x.frais;run+=v;return row(x.t,x.h?eur(v):'–',x.h?hm(x.h)+', '+eur(x.g)+' brut<br>Cumul : '+eur(run):'aucun jour saisi')}).join('');
- const full=row('Salaire de base',eur(M.base),S.mg+' h garanties, '+hm(M.h)+' enregistrées')+[0,1,2].map(j=>M.e[j]>0?row('Heures sup. '+['','+'+S.p1+' %','+'+S.p2+' %'][j],eur(M.e[j]*R[j]),hm(M.e[j])):'').join('')+(M.dp?row('Complément de congés payés',eur(M.cx),M.dp+' j : '+eur(S.cp)+' au lieu de '+eur(M.base/26)):'')+(M.n?row('Majoration de nuit',eur(M.n*S.n),hm(M.n)):'')+row('Prime qualité',eur(S.q))+tail(M);
+ const full=row('Salaire de base',eur(M.base),S.mg+' h garanties, '+hm(M.h)+' enregistrées')+[0,1,2].map(j=>M.e[j]>0?row('Heures sup. '+['','+'+S.p1+' %','+'+S.p2+' %'][j],eur(M.e[j]*R[j]),hm(M.e[j])+' ('+dec(M.e[j])+')'):'').join('')+(M.dp?row('Complément de congés payés',eur(M.cx),M.dp+' j : '+eur(S.cp)+' au lieu de '+eur(M.base/26)):'')+(M.n?row('Majoration de nuit',eur(M.n*S.n),hm(M.n)+' ('+dec(M.n)+')'):'')+row('Prime qualité',eur(S.q))+tail(M);
  $('md').innerHTML=list+(any&&done?'<h3>Total du mois</h3>'+full:'');
  $('mp').textContent=!any?'':done?'Le total compte les '+S.mg+' h garanties et la prime qualité : ce n’est donc pas la somme exacte des semaines. Les heures supplémentaires peuvent être payées sur le bulletin du mois suivant.':'Le total du mois apparaîtra ici le '+fmt(fin,{day:'numeric',month:'long'})+', dernier jour ouvrable du mois.';
  const x=days[sel]||{},work=!off(x),ps=FR.filter(([k])=>o.fr[k]);
