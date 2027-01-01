@@ -61,6 +61,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 .ty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}.ty button{font-weight:600;padding:4px}
 .ty [aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff}
 .ct{grid-template-columns:1fr 1fr;max-width:420px;margin-top:8px}.ct small{display:block;font-weight:400;font-size:14px}
+#cb{display:block;width:100%;margin-top:10px;font-weight:600;border-color:#fff6}
 .big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
 #msg{min-height:24px;font-size:15px}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.sign{grid-template-columns:1fr;gap:14px}}
@@ -84,7 +85,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <header id="hero" class="band"><div class="in">
 <div class="top"><div class="logo"><svg viewBox="8 24 84 58" aria-hidden="true"><rect x="13" y="28" width="46" height="36" rx="3" fill="#fff"/><path d="M62 38h13l12 14v12H62z" fill="#ffd100"/><path d="M66 42h7l7 9H66z" fill="#0a4da2"/><rect x="13" y="64" width="74" height="5" fill="#fff"/><g fill="#111722" stroke="#fff" stroke-width="3"><circle cx="27" cy="71" r="7"/><circle cx="45" cy="71" r="7"/><circle cx="74" cy="71" r="7"/></g><path d="M45 37a10 10 0 1 0 0 18M26 43.500h14M26 48.500h13" fill="none" stroke="#0a4da2" stroke-width="3.600"/></svg><h1>Gains Routier<small>Créée par Fábio Carrilho</small></h1></div><div class="nav"><button id="prev" aria-label="Semaine précédente">‹</button><span id="wk"></span><button id="next" aria-label="Semaine suivante">›</button><button id="today">Aujourd’hui</button></div></div>
 <div class="sign"><div><p id="dn"></p><b id="dv"></b><p id="ds"></p></div><div class="wk"><p>Cette semaine</p><b id="wv"></b><p id="ws"></p></div><div class="mo"><p id="cn"></p><b id="cv"></b><p id="cx"></p><p id="cy"></p></div></div>
-<div id="days"></div><div id="msg" role="status" style="margin-top:10px"></div>
+<div id="days"></div><button id="cb"></button><div id="msg" role="status" style="margin-top:10px"></div>
 </div></header>
 <main><section class="band zone" id="wel" hidden><div class="in"><h2>Avant de commencer</h2><h3>Votre contrat</h3><div class="ty ct" role="group" aria-label="Type de contrat"><button data-mg="169">Régional<small>169 h par mois</small></button><button data-mg="186">National<small>186 h par mois</small></button></div><p class="s">Regardez votre fiche de paie, à côté du salaire de base : 169 h ou 186 h.</p><p>Mettez vos valeurs à l’aide d’une <b>fiche de paie</b> : taux horaire, prime et autres montants. Ceux affichés sont des exemples.</p><div class="priv"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.500" width="16" height="11" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 15v2.500"/></svg><p><b>Personne ne connaît vos montants.</b> Vos données ne sont ni envoyées, ni enregistrées sur un serveur. Elles existent seulement sur votre téléphone.</p></div><div class="btns"><button id="wgo">Régler mes taux</button><button id="wok">C’est fait</button></div></div></section>
 <section class="band"><div class="in two">
@@ -121,7 +122,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p><strong>Confidentialité :</strong> vos heures et votre salaire ne sont ni envoyés, ni enregistrés sur un serveur. Ils existent seulement sur votre téléphone. Ni le créateur ni personne d’autre ne peut les voir.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.12 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.13 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -219,6 +220,7 @@ function draw(){
  const x=days[sel]||{},work=!off(x),ps=FR.filter(([k])=>o.fr[k]);
  document.querySelectorAll('#ty button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===(off(x)?x.k:'t')));
  document.querySelectorAll('.ct button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.mg===S.mg));
+ $('cb').textContent='Contrat : '+(S.mg===169?'Régional, 169 h':S.mg===186?'National, 186 h':S.mg+' h')+' (modifier)';
  $('cg').hidden=work;$('rg').hidden=x.k!=='p';$('cs').textContent='Compté '+hm(S.pd)+' pour la journée.';
  $('hw').innerHTML=hours(Object.keys(w.d),S.h1,S.h2);
  const mk=Object.keys(days).filter(k=>k.startsWith(sel.slice(0,7))),y=sel.slice(0,4);
@@ -253,6 +255,7 @@ for(const i of['k','a','z','b','bn'])$(i).addEventListener('change',()=>{const x
  put(x.k==='t'&&!x.a&&!x.z&&!x.b?null:x)});
 for(const[k]of FR)$('f-'+k).addEventListener('change',e=>{const x=days[sel];put({...x,f:{...x.f,[k]:e.target.checked}})});
 document.querySelectorAll('.ct').forEach(c=>c.onclick=e=>{const b=e.target.closest('button');if(b)contract(+b.dataset.mg)});
+$('cb').onclick=()=>{$('set').open=true;$('set').scrollIntoView()};
 $('ty').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==$('k').value){$('k').value=b.dataset.k;$('k').dispatchEvent(new Event('change'))}};
 $('ap').onclick=()=>{const to=$('to').value;if(!/^\d{4}-\d\d-\d\d$/.test(to)||to<=sel||to>add(sel,60)){say('Choisissez une date de fin après ce jour, 60 jours au maximum.');return}
  let n=0;for(let k=add(sel,1);k<=to;k=add(k,1))if(dt(k).getDay()%6&&!days[k]){days[k]={k:'p',a:'',z:'',b:0,bn:0};save(k);n++}
