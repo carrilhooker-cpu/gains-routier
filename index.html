@@ -60,6 +60,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 [hidden]{display:none!important}
 .ty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}.ty button{font-weight:600;padding:4px}
 .ty [aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff}
+#ty{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ct{grid-template-columns:1fr 1fr;max-width:420px;margin-top:8px}.ct small{display:block;font-weight:400;font-size:14px}
 #cb{display:block;width:100%;margin-top:10px;font-weight:600;border-color:#fff6}
 .big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
@@ -90,7 +91,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <main><section class="band zone" id="wel" hidden><div class="in"><h2>Avant de commencer</h2><h3>Votre contrat</h3><div class="ty ct" role="group" aria-label="Type de contrat"><button data-mg="169">Régional<small>169 h par mois</small></button><button data-mg="186">National<small>186 h par mois</small></button></div><p class="s">Regardez votre fiche de paie, à côté du salaire de base : 169 h ou 186 h.</p><p>Mettez vos valeurs à l’aide d’une <b>fiche de paie</b> : taux horaire, prime et autres montants. Ceux affichés sont des exemples.</p><div class="priv"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.500" width="16" height="11" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 15v2.500"/></svg><p><b>Personne ne connaît vos montants.</b> Vos données ne sont ni envoyées, ni enregistrées sur un serveur. Elles existent seulement sur votre téléphone.</p></div><div class="btns"><button id="wgo">Régler mes taux</button><button id="wok">C’est fait</button></div></div></section>
 <section class="band"><div class="in two">
 <div><h2 id="ft"></h2><fieldset id="fs" disabled>
-<input type="hidden" id="k" value="t"><div class="ty" id="ty" role="group" aria-label="Type de journée"><button data-k="t">Travail</button><button data-k="p">Congé</button><button data-k="f">Férié</button></div>
+<input type="hidden" id="k" value="t"><div class="ty" id="ty" role="group" aria-label="Type de journée"><button data-k="t">Travail</button><button data-k="p">Congé</button><button data-k="f">Férié</button><button data-k="r">Repos</button></div>
 <div class="c" id="cg"><p class="s" id="cs"></p><div id="rg"><label for="to">Congé jusqu’au (inclus)</label><div class="btns" style="margin-top:4px"><input id="to" type="date" style="background:var(--bg);border:1.5px solid var(--line);padding:6px 10px"><button id="ap">Ajouter ces jours</button></div><p class="s">Du lundi au vendredi. Les jours déjà remplis ne changent pas.</p></div></div>
 <div class="f">
 
@@ -122,14 +123,14 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p><strong>Confidentialité :</strong> vos heures et votre salaire ne sont ni envoyés, ni enregistrés sur un serveur. Ils existent seulement sur votre téléphone. Ni le créateur ni personne d’autre ne peut les voir.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.14 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.15 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
 const DEF={r:12.43,p1:25,p2:50,n:2.486,d:22,q:0,h1:35,h2:43,pd:7.8,cp:82.83,m1:152,mg:169,m2:186,al:16.85,ja:16.85,cc:9.14,un:10.37,dc:37.03};
 const LAB={r:'Taux horaire brut (€)',n:'Majoration de nuit par heure (€)',p1:'1re majoration (%)',p2:'2e majoration (%)',h1:'1re majoration après (h/semaine)',h2:'2e majoration après (h/semaine)',m1:'1re majoration après (h/mois)',mg:'Heures garanties par mois',m2:'2e majoration après (h/mois)',pd:'Heures par jour de congé',cp:'Indemnité par jour de congé (€ brut)',q:'Prime qualité par mois (€)',d:'Cotisations et impôt (%)',al:'Repas du midi (€)',ja:'Repas du soir (€)',cc:'Casse-croûte (€)',un:'Repas unique (€)',dc:'Découcher, sans repas (€)'};
 const FR=[['al','Repas du midi'],['ja','Repas du soir'],['cc','Casse-croûte'],['un','Repas unique'],['dc','Découcher']];
-const off=x=>x?.k==='p'||x?.k==='f';
+const off=x=>x?.k==='p'||x?.k==='f'||x?.k==='r';
 const eur=x=>x.toLocaleString('fr-FR',{style:'currency',currency:'EUR',useGrouping:true});
 const tx=x=>x.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:4})+' €';
 const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -152,6 +153,7 @@ function edit(ch){const m=sel.slice(0,7),old={...at(m)};let k=keyAt(m);
  S=at(m);save('settings');sets();draw()}
 function info(x,S){
  const o={h:0,n:0,fr:{},frais:0,ok:false};if(!x)return o;
+ if(x.k==='r')return o;
  if(off(x)){o.h=S.pd;o.ok=true;return o}
  const a=mins(x.a);let z=mins(x.z);if(a===null||z===null||a===z)return o;
  if(z<a)z+=1440;
@@ -213,12 +215,12 @@ function draw(){
  $('wk').textContent=fmt(m,{day:'numeric',month:'short'})+' au '+fmt(add(m,6),{day:'numeric',month:'short'});
  const nm=fmt(sel,{weekday:'long',day:'numeric',month:'long'}),cap=nm[0].toUpperCase()+nm.slice(1);
  $('dn').textContent=cap;$('ft').textContent=cap;
- $('dv').textContent=eur(o.net+o.frais);$('ds').textContent=o.ok?hm(o.h)+' payées, '+eur(o.g)+' brut':'Saisissez le début et la fin de la journée';
+ $('dv').textContent=eur(o.net+o.frais);$('ds').textContent=o.ok?hm(o.h)+' payées, '+eur(o.g)+' brut':days[sel]?.k==='r'?'Jour de repos':'Saisissez le début et la fin de la journée';
  $('wv').textContent=eur(w.net+w.frais);$('ws').textContent=hm(w.h)+', '+eur(w.g)+' brut';
  const C=cumul(sel),d1=dt(sel).getDate();
  $('cn').textContent='Cumul du mois, '+(d1===1?'le 1er ':'du 1er au '+d1+' ')+fmt(sel,{month:'long'});$('cv').textContent=eur(C.net+C.frais);$('cx').textContent=hm(C.h)+', '+eur(C.g)+' brut, '+C.n+(C.n>1?' jours':' jour');$('cy').textContent='Tout compris : '+eur(C.frais)+' de paniers et frais, '+hm(C.nu)+' de nuit ('+eur(C.nu*S.n)+' brut)';
- $('days').innerHTML=Object.keys(w.d).map(k=>`<button data-d="${k}" aria-pressed="${k===sel}"><span>${fmt(k,{weekday:'short'}).slice(0,3)}</span><b>${dt(k).getDate()}</b><span>${days[k]?.k==='p'?'congé':days[k]?.k==='f'?'férié':w.d[k].ok?hm(w.d[k].h):'–'}</span></button>`).join('');
- $('dd').innerHTML=o.ok?lines(o)+tail(o):'<p class="s">Le calcul apparaît ici dès que vous saisissez vos horaires.</p>';
+ $('days').innerHTML=Object.keys(w.d).map(k=>`<button data-d="${k}" aria-pressed="${k===sel}"><span>${fmt(k,{weekday:'short'}).slice(0,3)}</span><b>${dt(k).getDate()}</b><span>${days[k]?.k==='p'?'congé':days[k]?.k==='f'?'férié':days[k]?.k==='r'?'repos':w.d[k].ok?hm(w.d[k].h):'–'}</span></button>`).join('');
+ $('dd').innerHTML=o.ok?lines(o)+tail(o):days[sel]?.k==='r'?'<p class="s">Jour de repos : aucune heure et aucun gain.</p>':'<p class="s">Le calcul apparaît ici dès que vous saisissez vos horaires.</p>';
  $('wd').innerHTML=w.h?lines(w)+tail(w):'<p class="s">Aucun jour enregistré cette semaine.</p>';
  const mn=fmt(sel,{month:'long',year:'numeric'});$('mt').textContent=mn[0].toUpperCase()+mn.slice(1);
  const wl=weeks(sel),any=wl.some(x=>x.h>0),fin=monthEnd(sel),done=iso(new Date())>=fin;
@@ -230,7 +232,7 @@ function draw(){
  document.querySelectorAll('#ty button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===(off(x)?x.k:'t')));
  document.querySelectorAll('.ct button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.mg===S.mg));
  $('cb').textContent='Contrat : '+(S.mg===169?'Régional, 169 h':S.mg===186?'National, 186 h':S.mg+' h')+' (modifier)';
- $('cg').hidden=work;$('rg').hidden=x.k!=='p';$('cs').textContent='Compté '+hm(S.pd)+' pour la journée.';
+ $('cg').hidden=work;$('rg').hidden=x.k!=='p';$('cs').textContent=x.k==='r'?'Aucune heure comptée.':'Compté '+hm(S.pd)+' pour la journée.';
  $('hw').innerHTML=hours(Object.keys(w.d),S.h1,S.h2);
  const mk=Object.keys(days).filter(k=>k.startsWith(sel.slice(0,7))),y=sel.slice(0,4);
  $('hm').innerHTML=hours(mk,S.mg,S.m2)+'<dl>'+row('Congés pris en '+y,Object.keys(days).filter(k=>k.startsWith(y)&&days[k].k==='p').length+' j')+'</dl>';
