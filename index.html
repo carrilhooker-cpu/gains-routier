@@ -35,6 +35,7 @@ h1 small{display:block;font-size:14px;font-weight:400}h2{font-size:24px;line-hei
 .sign b{display:block;font-size:clamp(44px,11vw,84px);line-height:1;font-weight:800;letter-spacing:-.02em}
 .sign .wk b{font-size:clamp(32px,7vw,54px)}
 .sign p{margin:0}
+.sign .mo{grid-column:1/-1;border-top:2px solid #fff6;padding-top:16px}.sign .mo b{font-size:clamp(32px,7vw,54px);color:var(--yel)}
 #days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 #days button{padding:8px 2px;display:grid;gap:2px;justify-items:center;line-height:1.2;font-size:14px;border-color:#fff6}
 #days b{font-size:18px}
@@ -77,7 +78,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <button id="skip">Continuer sans installer</button></div></section>
 <header id="hero" class="band"><div class="in">
 <div class="top"><div class="logo"><svg viewBox="8 24 84 58" aria-hidden="true"><rect x="13" y="28" width="46" height="36" rx="3" fill="#fff"/><path d="M62 38h13l12 14v12H62z" fill="#ffd100"/><path d="M66 42h7l7 9H66z" fill="#0a4da2"/><rect x="13" y="64" width="74" height="5" fill="#fff"/><g fill="#111722" stroke="#fff" stroke-width="3"><circle cx="27" cy="71" r="7"/><circle cx="45" cy="71" r="7"/><circle cx="74" cy="71" r="7"/></g><path d="M45 37a10 10 0 1 0 0 18M26 43.500h14M26 48.500h13" fill="none" stroke="#0a4da2" stroke-width="3.600"/></svg><h1>Gains Routier<small>Créée par Fábio Carrilho</small></h1></div><div class="nav"><button id="prev" aria-label="Semaine précédente">‹</button><span id="wk"></span><button id="next" aria-label="Semaine suivante">›</button><button id="today">Aujourd’hui</button></div></div>
-<div class="sign"><div><p id="dn"></p><b id="dv"></b><p id="ds"></p></div><div class="wk"><p>Cette semaine</p><b id="wv"></b><p id="ws"></p></div></div>
+<div class="sign"><div><p id="dn"></p><b id="dv"></b><p id="ds"></p></div><div class="wk"><p>Cette semaine</p><b id="wv"></b><p id="ws"></p></div><div class="mo"><p id="cn"></p><b id="cv"></b><p id="cx"></p></div></div>
 <div id="days"></div><div id="msg" role="status" style="margin-top:10px"></div>
 </div></header>
 <main><section class="band zone" id="wel" hidden><div class="in"><h2>Avant de commencer</h2><p class="s">Prenez votre bulletin de paie et recopiez votre taux horaire, votre prime et vos autres montants. Les valeurs affichées sont des exemples. Vos données restent sur ce téléphone : personne d’autre ne les voit.</p><div class="btns"><button id="wgo">Régler mes taux</button><button id="wok">C’est fait</button></div></div></section>
@@ -114,7 +115,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <h2>À propos</h2>
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.1 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.2 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -164,6 +165,10 @@ function weeks(s){const p=s.slice(0,7),out=[];
   for(const k of ks){x.h+=w.d[k].h;x.g+=w.d[k].g;x.frais+=w.d[k].frais}
   const a=dt(ks[0]).getDate(),z=dt(ks.at(-1)).getDate();x.t=a===z?'Le '+a:'Du '+a+' au '+z;out.push(x)}
  return out}
+// gagné du 1er du mois jusqu'au jour s inclus
+function cumul(s){const p=s.slice(0,7),c={h:0,g:0,frais:0,n:0};
+ for(let m=monday(p+'-01');m<=s;m=add(m,7)){const w=week(m);for(const k in w.d)if(k.startsWith(p)&&k<=s&&w.d[k].ok){c.h+=w.d[k].h;c.g+=w.d[k].g;c.frais+=w.d[k].frais;c.n++}}
+ return c}
 function monthEnd(s){const[y,m]=s.split('-').map(Number),d=new Date(y,m,0);while(d.getDay()===0)d.setDate(d.getDate()-1);return iso(d)}
 const net=g=>g*(1-S.d/100);
 const row=(a,v,s='',c='')=>`<div class="${c}"><dt>${a}${s?`<small>${s}</small>`:''}</dt><dd>${v}</dd></div>`;
@@ -182,12 +187,14 @@ function draw(){
  $('dn').textContent=cap;$('ft').textContent=cap;
  $('dv').textContent=eur(net(o.g)+o.frais);$('ds').textContent=o.ok?hm(o.h)+' payées, '+eur(o.g)+' brut':'Saisissez le début et la fin de la journée';
  $('wv').textContent=eur(net(w.g)+w.frais);$('ws').textContent=hm(w.h)+', '+eur(w.g)+' brut';
+ const C=cumul(sel),d1=dt(sel).getDate();
+ $('cn').textContent='Cumul du mois, '+(d1===1?'le 1er ':'du 1er au '+d1+' ')+fmt(sel,{month:'long'});$('cv').textContent=eur(net(C.g)+C.frais);$('cx').textContent=hm(C.h)+', '+eur(C.g)+' brut, '+C.n+(C.n>1?' jours':' jour');
  $('days').innerHTML=Object.keys(w.d).map(k=>`<button data-d="${k}" aria-pressed="${k===sel}"><span>${fmt(k,{weekday:'short'}).slice(0,3)}</span><b>${dt(k).getDate()}</b><span>${days[k]?.k==='p'?'congé':days[k]?.k==='f'?'férié':w.d[k].ok?hm(w.d[k].h):'–'}</span></button>`).join('');
  $('dd').innerHTML=o.ok?lines(o)+tail(o):'<p class="s">Le calcul apparaît ici dès que vous saisissez vos horaires.</p>';
  $('wd').innerHTML=w.h?lines(w)+tail(w):'<p class="s">Aucun jour enregistré cette semaine.</p>';
  const mn=fmt(sel,{month:'long',year:'numeric'});$('mt').textContent=mn[0].toUpperCase()+mn.slice(1);
  const wl=weeks(sel),any=wl.some(x=>x.h>0),fin=monthEnd(sel),done=iso(new Date())>=fin;
- const list=wl.map(x=>row(x.t,x.h?eur(net(x.g)+x.frais):'–',x.h?hm(x.h)+', '+eur(x.g)+' brut':'aucun jour saisi')).join('');
+ let run=0;const list=wl.map(x=>{const v=net(x.g)+x.frais;run+=v;return row(x.t,x.h?eur(v):'–',x.h?hm(x.h)+', '+eur(x.g)+' brut<br>Cumul : '+eur(run):'aucun jour saisi')}).join('');
  const full=row('Salaire de base',eur(M.base),S.mg+' h garanties, '+hm(M.h)+' enregistrées')+[0,1,2].map(j=>M.e[j]>0?row('Heures sup. '+['','+'+S.p1+' %','+'+S.p2+' %'][j],eur(M.e[j]*R[j]),hm(M.e[j])):'').join('')+(M.dp?row('Complément congés payés',eur(M.cx),M.dp+' j : '+eur(S.cp)+' au lieu de '+eur(M.base/26)):'')+(M.n?row('Majoration de nuit',eur(M.n*S.n),hm(M.n)):'')+row('Prime qualité',eur(S.q))+tail(M);
  $('md').innerHTML=list+(any&&done?'<h3>Total du mois</h3>'+full:'');
  $('mp').textContent=!any?'':done?'Le total compte les '+S.mg+' h garanties et la prime qualité : ce n’est donc pas la somme exacte des semaines. Les heures sup. peuvent être payées sur le bulletin du mois suivant.':'Le total du mois apparaîtra ici le '+fmt(fin,{day:'numeric',month:'long'})+', dernier jour ouvrable du mois.';
