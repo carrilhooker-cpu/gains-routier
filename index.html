@@ -60,6 +60,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 [hidden]{display:none!important}
 .ty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}.ty button{font-weight:600;padding:4px}
 .ty [aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff}
+.ct{grid-template-columns:1fr 1fr;max-width:420px;margin-top:8px}.ct small{display:block;font-weight:400;font-size:14px}
 .big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
 #msg{min-height:24px;font-size:15px}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.sign{grid-template-columns:1fr;gap:14px}}
@@ -85,7 +86,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <div class="sign"><div><p id="dn"></p><b id="dv"></b><p id="ds"></p></div><div class="wk"><p>Cette semaine</p><b id="wv"></b><p id="ws"></p></div><div class="mo"><p id="cn"></p><b id="cv"></b><p id="cx"></p><p id="cy"></p></div></div>
 <div id="days"></div><div id="msg" role="status" style="margin-top:10px"></div>
 </div></header>
-<main><section class="band zone" id="wel" hidden><div class="in"><h2>Avant de commencer</h2><p>Mettez vos valeurs à l’aide d’une <b>fiche de paie</b> : taux horaire, prime et autres montants. Ceux affichés sont des exemples.</p><div class="priv"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.500" width="16" height="11" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 15v2.500"/></svg><p><b>Personne ne connaît vos montants.</b> Vos données ne sont ni envoyées, ni enregistrées sur un serveur. Elles existent seulement sur votre téléphone.</p></div><div class="btns"><button id="wgo">Régler mes taux</button><button id="wok">C’est fait</button></div></div></section>
+<main><section class="band zone" id="wel" hidden><div class="in"><h2>Avant de commencer</h2><h3>Votre contrat</h3><div class="ty ct" role="group" aria-label="Type de contrat"><button data-mg="169">Régional<small>169 h par mois</small></button><button data-mg="186">National<small>186 h par mois</small></button></div><p>Mettez vos valeurs à l’aide d’une <b>fiche de paie</b> : taux horaire, prime et autres montants. Ceux affichés sont des exemples.</p><div class="priv"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.500" width="16" height="11" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 15v2.500"/></svg><p><b>Personne ne connaît vos montants.</b> Vos données ne sont ni envoyées, ni enregistrées sur un serveur. Elles existent seulement sur votre téléphone.</p></div><div class="btns"><button id="wgo">Régler mes taux</button><button id="wok">C’est fait</button></div></div></section>
 <section class="band"><div class="in two">
 <div><h2 id="ft"></h2><fieldset id="fs" disabled>
 <input type="hidden" id="k" value="t"><div class="ty" id="ty" role="group" aria-label="Type de journée"><button data-k="t">Travail</button><button data-k="p">Congé</button><button data-k="f">Férié</button></div>
@@ -108,7 +109,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <div><h2>Semaine</h2><dl id="wd"></dl></div>
 <div><h2 id="mt"></h2><dl id="md"></dl><p class="s" id="mp"></p></div>
 </div></section>
-<section class="band"><div class="in"><details id="set"><summary>Mes taux et montants</summary>
+<section class="band"><div class="in"><details id="set"><summary>Mes taux et montants</summary><h3>Votre contrat</h3><div class="ty ct" role="group" aria-label="Type de contrat"><button data-mg="169">Régional<small>169 h par mois</small></button><button data-mg="186">National<small>186 h par mois</small></button></div><p class="s">Sur la fiche de paie, le nombre d’heures est indiqué à côté du salaire de base : 169 ou 186.</p>
 <p class="s">Changer une valeur recalcule aussi les jours passés. Le net est une estimation : un pourcentage moyen de cotisations, impôt compris, est retiré du brut.</p>
 <fieldset id="ss" disabled class="f"></fieldset><div class="btns"><button id="rs">Rétablir les valeurs de départ</button></div></details>
 <details><summary>Sauvegarde</summary><p class="s">Si vous changez de téléphone, copiez la sauvegarde et gardez-la dans un message ou une note. Sur le nouveau téléphone, collez-la ici puis touchez Restaurer. La restauration remplace les données présentes.</p>
@@ -120,7 +121,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p><strong>Confidentialité :</strong> vos heures et votre salaire ne sont ni envoyés, ni enregistrés sur un serveur. Ils existent seulement sur votre téléphone. Ni le créateur ni personne d’autre ne peut les voir.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.10 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.11 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -176,6 +177,9 @@ function cumul(s){const p=s.slice(0,7),c={h:0,g:0,frais:0,n:0,nu:0};
  for(let m=monday(p+'-01');m<=s;m=add(m,7)){const w=week(m);for(const k in w.d)if(k.startsWith(p)&&k<=s&&w.d[k].ok){c.h+=w.d[k].h;c.g+=w.d[k].g;c.frais+=w.d[k].frais;c.nu+=w.d[k].n;c.n++}}
  return c}
 function monthEnd(s){const[y,m]=s.split('-').map(Number),d=new Date(y,m,0);while(d.getDay()===0)d.setDate(d.getDate()-1);return iso(d)}
+// régional 169 h (39 h par semaine), national 186 h (43 h par semaine)
+const cpOf=mg=>Math.round(S.r*(S.m1+(mg-S.m1)*(1+S.p1/100))/26*100)/100;
+function contract(mg){if(mg===S.mg)return;const ex=Math.abs(S.cp-cpOf(S.mg))<.02;S.mg=mg;S.pd=mg===186?8.6:7.8;if(ex)S.cp=cpOf(mg);save('settings');sets();draw()}
 const net=g=>g*(1-S.d/100);
 const row=(a,v,s='',c='')=>`<div class="${c}"><dt>${a}${s?`<small>${s}</small>`:''}</dt><dd>${v}</dd></div>`;
 function lines(o){const R=rates(),N=['Heures normales','Heures à +'+S.p1+' %','Heures à +'+S.p2+' %'];
@@ -214,6 +218,7 @@ function draw(){
  $('mp').textContent=!any?'':done?'Le total compte les '+S.mg+' h garanties et la prime qualité : ce n’est donc pas la somme exacte des semaines. Les heures sup. peuvent être payées sur le bulletin du mois suivant.':'Le total du mois apparaîtra ici le '+fmt(fin,{day:'numeric',month:'long'})+', dernier jour ouvrable du mois.';
  const x=days[sel]||{},work=!off(x),ps=FR.filter(([k])=>o.fr[k]);
  document.querySelectorAll('#ty button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===(off(x)?x.k:'t')));
+ document.querySelectorAll('.ct button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.mg===S.mg));
  $('cg').hidden=work;$('rg').hidden=x.k!=='p';$('cs').textContent='Compté '+hm(S.pd)+' pour la journée.';
  $('hw').innerHTML=hours(Object.keys(w.d),S.h1,S.h2);
  const mk=Object.keys(days).filter(k=>k.startsWith(sel.slice(0,7))),y=sel.slice(0,4);
@@ -247,6 +252,7 @@ for(const i of['k','a','z','b','bn'])$(i).addEventListener('change',()=>{const x
  if((i==='a'||i==='z')&&x.f){const f={};if(x.f.dc)f.dc=true;if(Object.keys(f).length)x.f=f;else delete x.f}
  put(x.k==='t'&&!x.a&&!x.z&&!x.b?null:x)});
 for(const[k]of FR)$('f-'+k).addEventListener('change',e=>{const x=days[sel];put({...x,f:{...x.f,[k]:e.target.checked}})});
+document.querySelectorAll('.ct').forEach(c=>c.onclick=e=>{const b=e.target.closest('button');if(b)contract(+b.dataset.mg)});
 $('ty').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==$('k').value){$('k').value=b.dataset.k;$('k').dispatchEvent(new Event('change'))}};
 $('ap').onclick=()=>{const to=$('to').value;if(!/^\d{4}-\d\d-\d\d$/.test(to)||to<=sel||to>add(sel,60)){say('Choisissez une date de fin après ce jour, 60 jours au maximum.');return}
  let n=0;for(let k=add(sel,1);k<=to;k=add(k,1))if(dt(k).getDay()%6&&!days[k]){days[k]={k:'p',a:'',z:'',b:0,bn:0};save(k);n++}
