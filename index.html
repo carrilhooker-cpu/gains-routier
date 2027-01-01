@@ -27,6 +27,7 @@ footer{background:var(--sign);color:#fff}footer p{margin:0 0 12px;max-width:62ch
 #ins ol{list-style:none;margin:8px 0 18px;padding:0;max-width:620px}#ins li{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 #ins li svg{width:48px;height:48px;padding:11px;flex:none;border-radius:12px;background:#0a4da2;color:#fff}#ins li b,#ins li span{display:block}#ins p{max-width:62ch}
 .go{background:var(--yel);color:#111;border-color:var(--yel);font-weight:800;font-size:18px;min-height:52px;padding:6px 24px}
+#av{border:2px solid var(--yel);border-radius:10px;padding:10px 14px;margin:16px 0 0;font-weight:600}
 .priv{display:flex;gap:14px;align-items:center;border:2px solid var(--act);border-radius:12px;padding:12px 16px;margin:16px 0;max-width:620px}.priv svg{width:34px;flex:none;color:var(--act)}.priv p{margin:0}.priv b{display:block}
 h1 small{display:block;font-size:14px;font-weight:400}h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800}
 .top,.nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
@@ -94,7 +95,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <label class="w">Début<input id="a" type="time"></label><label class="w">Fin<input id="z" type="time"></label>
 <label class="w">Pauses, total (min)<input id="b" type="number" min="0" max="900" inputmode="numeric" placeholder="0"></label>
 <label class="w">Pause prise la nuit (min)<input id="bn" type="number" min="0" max="540" inputmode="numeric" placeholder="0"></label></div>
-<div class="w"><dl id="au" aria-live="polite"></dl><h3>Frais de route</h3><div id="fr"></div>
+<div class="w"><p id="av" role="status" hidden></p><dl id="au" aria-live="polite"></dl><h3>Frais de route</h3><div id="fr"></div>
 <p class="s">Cochés automatiquement selon vos horaires. Touchez pour corriger.</p></div>
 <div class="btns"><button id="copy">Copier le dernier jour</button><button id="auto">Revenir en automatique</button><button id="del">Supprimer le jour</button><button id="undo" hidden>Annuler</button></div>
 </fieldset></div>
@@ -119,7 +120,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p>Vos heures et votre salaire restent sur votre téléphone. Ni le créateur ni personne d’autre ne peut les voir.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.4 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.5 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -128,6 +129,7 @@ const LAB={r:'Taux horaire brut (€)',n:'Majoration de nuit par heure (€)',p1
 const FR=[['al','Repas du midi'],['ja','Repas du soir'],['cc','Casse-croûte'],['un','Repas unique'],['dc','Découcher']];
 const off=x=>x?.k==='p'||x?.k==='f';
 const eur=x=>x.toLocaleString('fr-FR',{style:'currency',currency:'EUR',useGrouping:true});
+const tx=x=>x.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:4})+' €';
 const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -167,7 +169,7 @@ function month(s){const p=s.slice(0,7),R=rates();let h=0,n=0,frais=0,dp=0;
 function weeks(s){const p=s.slice(0,7),out=[];
  for(let m=monday(p+'-01');m.slice(0,7)<=p;m=add(m,7)){const w=week(m),x={h:0,g:0,frais:0},ks=Object.keys(w.d).filter(k=>k.startsWith(p));
   for(const k of ks){x.h+=w.d[k].h;x.g+=w.d[k].g;x.frais+=w.d[k].frais}
-  const a=dt(ks[0]).getDate(),z=dt(ks.at(-1)).getDate();x.t=a===z?'Le '+a:'Du '+a+' au '+z;out.push(x)}
+  const a=dt(ks[0]).getDate(),z=dt(ks.at(-1)).getDate();x.t=a===z?'Le '+(a===1?'1er':a):'Du '+(a===1?'1er':a)+' au '+z;out.push(x)}
  return out}
 // gagné du 1er du mois jusqu'au jour s inclus
 function cumul(s){const p=s.slice(0,7),c={h:0,g:0,frais:0,n:0,nu:0};
@@ -177,9 +179,17 @@ function monthEnd(s){const[y,m]=s.split('-').map(Number),d=new Date(y,m,0);while
 const net=g=>g*(1-S.d/100);
 const row=(a,v,s='',c='')=>`<div class="${c}"><dt>${a}${s?`<small>${s}</small>`:''}</dt><dd>${v}</dd></div>`;
 function lines(o){const R=rates(),N=['Heures normales','Heures à +'+S.p1+' %','Heures à +'+S.p2+' %'];
- return(o.cp?row('Indemnité de congés payés',eur(o.cp)):'')+o.b.map((v,j)=>v>0?row(N[j],eur(v*R[j]),hm(v)+' × '+eur(R[j])):'').join('')+(o.n>0?row('Majoration de nuit',eur(o.n*S.n),hm(o.n)+' × '+eur(S.n)):'')}
+ return(o.cp?row('Indemnité de congés payés',eur(o.cp)):'')+o.b.map((v,j)=>v>0?row(N[j],eur(v*R[j]),hm(v)+' × '+tx(R[j])):'').join('')+(o.n>0?row('Majoration de nuit',eur(o.n*S.n),hm(o.n)+' × '+tx(S.n)):'')}
 const tail=o=>row('Brut',eur(o.g))+row('Net estimé',eur(net(o.g)))+row('Frais de route',eur(o.frais),'sans cotisations')+row('Total à percevoir',eur(net(o.g)+o.frais),'','t');
 
+function warn(x,o){const a=mins(x.a);let z=mins(x.z);if(a===null||z===null)return'';
+ if(a===z)return'Le début et la fin sont identiques. Vérifiez vos horaires.';
+ if(z<a)z+=1440;const b=+x.b||0;
+ if(b>=z-a)return'Les pauses sont plus longues que la journée. Vérifiez les minutes.';
+ if((+x.bn||0)>b)return'La pause de nuit dépasse le total des pauses. Vérifiez les minutes.';
+ if(z-a>900)return'Journée de '+hm((z-a)/60)+' : vérifiez le début et la fin.';
+ if(o.fr.un&&o.fr.al)return'Repas unique et repas du midi sont cochés. Pour un même repas, gardez-en un seul.';
+ return''}
 function hours(ks,base,top){const c={t:0,n:0,p:0,f:0,dt:0,dp:0,df:0};
  for(const k of ks){const o=info(days[k]);if(!o.ok)continue;const q=days[k].k==='p'?'p':days[k].k==='f'?'f':'t';c[q]+=o.h;c['d'+q]++;c.n+=o.n}
  const h=c.t+c.p+c.f,left=h<base?'Encore '+hm(base-h)+' avant '+base+' h':h<top?hm(h-base)+' au-delà de '+base+' h. Encore '+hm(top-h)+' avant +'+S.p2+' %':hm(h-top)+' à +'+S.p2+' % (au-delà de '+top+' h)';
@@ -210,6 +220,7 @@ function draw(){
  $('hm').innerHTML=hours(mk,S.mg,S.m2)+'<dl>'+row('Congés pris en '+y,Object.keys(days).filter(k=>k.startsWith(y)&&days[k].k==='p').length+' j')+'</dl>';
  $('au').innerHTML=o.ok&&work?row('Heures payées',hm(o.h))+row('Heures de nuit',hm(o.n),o.n?'+ '+eur(o.n*S.n)+' brut':'entre 21h et 6h')+row('Paniers et frais',eur(o.frais),ps.map(f=>f[1]).join(', ')||'aucun pour ces horaires'):'';
  document.querySelectorAll('.w').forEach(e=>e.hidden=!work);
+ const w1=work?warn(x,o):'';$('av').hidden=!w1;$('av').textContent=w1;
  for(const[k]of FR){$('f-'+k).checked=!!o.fr[k];$('f-'+k).disabled=!o.ok;$('v-'+k).textContent=eur(S[k]);$('h-'+k).hidden=!(k in (x.f||{}))}
  $('auto').hidden=!work||!Object.keys(x.f||{}).length;$('del').hidden=!days[sel];$('copy').hidden=!!days[sel]||!last();
 }
@@ -270,7 +281,7 @@ say('');open();navigator.storage?.persist?.();
 $('wgo').onclick=()=>{$('set').open=true;$('set').scrollIntoView();$('s-r').focus()};
 $('wok').onclick=()=>{save('settings');$('wel').hidden=true};
 $('bc').onclick=async()=>{const v=JSON.stringify({days,S});$('bk').value=v;try{await navigator.clipboard.writeText(v);$('bm').textContent='Sauvegarde copiée.'}catch{$('bk').select();$('bm').textContent='Sélectionnez le texte et copiez-le.'}};
-$('br').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o.days!=='object'||!o.days)throw 0;clean(o);save('settings');$('wel').hidden=true;go(sel);sets();$('bm').textContent=Object.keys(days).length+' jours restaurés.'}catch{$('bm').textContent='Ce texte n’est pas une sauvegarde valide.'}};
+$('br').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o.days!=='object'||!o.days)throw 0;clean(o);save('settings');$('wel').hidden=true;go(sel);sets();$('bm').textContent=Object.keys(days).length+(Object.keys(days).length>1?' jours restaurés.':' jour restauré.')}catch{$('bm').textContent='Ce texte n’est pas une sauvegarde valide.'}};
 if('serviceWorker'in navigator){
  const sw=navigator.serviceWorker;let had=!!sw.controller;
  // nouvelle version : recharger une fois, les jours sont déjà enregistrés
