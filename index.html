@@ -78,7 +78,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <button id="skip">Continuer sans installer</button></div></section>
 <header id="hero" class="band"><div class="in">
 <div class="top"><div class="logo"><svg viewBox="8 24 84 58" aria-hidden="true"><rect x="13" y="28" width="46" height="36" rx="3" fill="#fff"/><path d="M62 38h13l12 14v12H62z" fill="#ffd100"/><path d="M66 42h7l7 9H66z" fill="#0a4da2"/><rect x="13" y="64" width="74" height="5" fill="#fff"/><g fill="#111722" stroke="#fff" stroke-width="3"><circle cx="27" cy="71" r="7"/><circle cx="45" cy="71" r="7"/><circle cx="74" cy="71" r="7"/></g><path d="M45 37a10 10 0 1 0 0 18M26 43.500h14M26 48.500h13" fill="none" stroke="#0a4da2" stroke-width="3.600"/></svg><h1>Gains Routier<small>Créée par Fábio Carrilho</small></h1></div><div class="nav"><button id="prev" aria-label="Semaine précédente">‹</button><span id="wk"></span><button id="next" aria-label="Semaine suivante">›</button><button id="today">Aujourd’hui</button></div></div>
-<div class="sign"><div><p id="dn"></p><b id="dv"></b><p id="ds"></p></div><div class="wk"><p>Cette semaine</p><b id="wv"></b><p id="ws"></p></div><div class="mo"><p id="cn"></p><b id="cv"></b><p id="cx"></p></div></div>
+<div class="sign"><div><p id="dn"></p><b id="dv"></b><p id="ds"></p></div><div class="wk"><p>Cette semaine</p><b id="wv"></b><p id="ws"></p></div><div class="mo"><p id="cn"></p><b id="cv"></b><p id="cx"></p><p id="cy"></p></div></div>
 <div id="days"></div><div id="msg" role="status" style="margin-top:10px"></div>
 </div></header>
 <main><section class="band zone" id="wel" hidden><div class="in"><h2>Avant de commencer</h2><p class="s">Prenez votre bulletin de paie et recopiez votre taux horaire, votre prime et vos autres montants. Les valeurs affichées sont des exemples. Vos données restent sur ce téléphone : personne d’autre ne les voit.</p><div class="btns"><button id="wgo">Régler mes taux</button><button id="wok">C’est fait</button></div></div></section>
@@ -166,8 +166,8 @@ function weeks(s){const p=s.slice(0,7),out=[];
   const a=dt(ks[0]).getDate(),z=dt(ks.at(-1)).getDate();x.t=a===z?'Le '+a:'Du '+a+' au '+z;out.push(x)}
  return out}
 // gagné du 1er du mois jusqu'au jour s inclus
-function cumul(s){const p=s.slice(0,7),c={h:0,g:0,frais:0,n:0};
- for(let m=monday(p+'-01');m<=s;m=add(m,7)){const w=week(m);for(const k in w.d)if(k.startsWith(p)&&k<=s&&w.d[k].ok){c.h+=w.d[k].h;c.g+=w.d[k].g;c.frais+=w.d[k].frais;c.n++}}
+function cumul(s){const p=s.slice(0,7),c={h:0,g:0,frais:0,n:0,nu:0};
+ for(let m=monday(p+'-01');m<=s;m=add(m,7)){const w=week(m);for(const k in w.d)if(k.startsWith(p)&&k<=s&&w.d[k].ok){c.h+=w.d[k].h;c.g+=w.d[k].g;c.frais+=w.d[k].frais;c.nu+=w.d[k].n;c.n++}}
  return c}
 function monthEnd(s){const[y,m]=s.split('-').map(Number),d=new Date(y,m,0);while(d.getDay()===0)d.setDate(d.getDate()-1);return iso(d)}
 const net=g=>g*(1-S.d/100);
@@ -188,7 +188,7 @@ function draw(){
  $('dv').textContent=eur(net(o.g)+o.frais);$('ds').textContent=o.ok?hm(o.h)+' payées, '+eur(o.g)+' brut':'Saisissez le début et la fin de la journée';
  $('wv').textContent=eur(net(w.g)+w.frais);$('ws').textContent=hm(w.h)+', '+eur(w.g)+' brut';
  const C=cumul(sel),d1=dt(sel).getDate();
- $('cn').textContent='Cumul du mois, '+(d1===1?'le 1er ':'du 1er au '+d1+' ')+fmt(sel,{month:'long'});$('cv').textContent=eur(net(C.g)+C.frais);$('cx').textContent=hm(C.h)+', '+eur(C.g)+' brut, '+C.n+(C.n>1?' jours':' jour');
+ $('cn').textContent='Cumul du mois, '+(d1===1?'le 1er ':'du 1er au '+d1+' ')+fmt(sel,{month:'long'});$('cv').textContent=eur(net(C.g)+C.frais);$('cx').textContent=hm(C.h)+', '+eur(C.g)+' brut, '+C.n+(C.n>1?' jours':' jour');$('cy').textContent='Tout compris : '+eur(C.frais)+' de paniers et frais, '+hm(C.nu)+' de nuit ('+eur(C.nu*S.n)+' brut)';
  $('days').innerHTML=Object.keys(w.d).map(k=>`<button data-d="${k}" aria-pressed="${k===sel}"><span>${fmt(k,{weekday:'short'}).slice(0,3)}</span><b>${dt(k).getDate()}</b><span>${days[k]?.k==='p'?'congé':days[k]?.k==='f'?'férié':w.d[k].ok?hm(w.d[k].h):'–'}</span></button>`).join('');
  $('dd').innerHTML=o.ok?lines(o)+tail(o):'<p class="s">Le calcul apparaît ici dès que vous saisissez vos horaires.</p>';
  $('wd').innerHTML=w.h?lines(w)+tail(w):'<p class="s">Aucun jour enregistré cette semaine.</p>';
