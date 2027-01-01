@@ -63,7 +63,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 #ty{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ct{grid-template-columns:1fr 1fr;max-width:420px;margin-top:8px}.ct small{display:block;font-weight:400;font-size:14px}
 #cb{display:block;width:100%;margin-top:10px;font-weight:600;border-color:#fff6}
-.big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.nt{margin-top:10px}.nt summary{font-size:16px;font-weight:600;color:var(--act);padding-block:10px}.nt p{margin:0 0 10px;max-width:62ch}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
 /* 16px minimum : en dessous, l'iPhone zoome sur le champ */
 input,select,textarea{font-size:16px!important}
 #msg{min-height:24px;font-size:15px}
@@ -107,7 +107,10 @@ input,select,textarea{font-size:16px!important}
 <div><h2>Détail du jour</h2><dl id="dd"></dl></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="in two">
-<div><h2>Heures de la semaine</h2><div id="hw"></div></div><div><h2>Heures du mois</h2><div id="hm"></div></div>
+<div><h2>Heures de la semaine</h2><div id="hw"></div><details class="nt"><summary>Pourquoi ma calculatrice donne-t-elle un autre total ?</summary>
+<p>Une heure compte 60 minutes, mais la calculatrice compte jusqu’à 100 après la virgule.</p>
+<p><b>Exemple : 6 h 30 min + 7 h 48 min</b><br>Heures : 6 + 7 = 13 h<br>Minutes : 30 + 48 = 78 min, soit 1 h 18 min<br>Total : <b>14 h 18 min</b>, et non 13,78.</p>
+<p>Sur une calculatrice, divisez d’abord les minutes par 60 : 6,5 + 7,8 = 14,3, soit 14 h 18 min.</p></details></div><div><h2>Heures du mois</h2><div id="hm"></div></div>
 </div></section>
 <section class="band zone"><div class="in two">
 <div><h2>Semaine</h2><dl id="wd"></dl></div>
@@ -125,7 +128,7 @@ input,select,textarea{font-size:16px!important}
 <p>Cette application a été imaginée et développée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider ses collègues à suivre leurs heures et leur salaire.</p>
 <p><strong>Confidentialité :</strong> vos heures et votre salaire ne sont ni envoyés ni enregistrés sur un serveur. Ils restent uniquement sur votre téléphone. Personne d’autre que vous ne peut les voir, pas même le créateur de l’application.</p>
 <p><strong>Avertissement :</strong> cette application donne seulement une estimation. Elle n’a aucune valeur officielle et ne peut pas servir de preuve. Seuls les documents officiels, comme votre bulletin de paie, font foi.</p>
-<small>Version 1.20 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.21 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
