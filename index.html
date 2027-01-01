@@ -99,7 +99,9 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <p class="s">Cochés automatiquement selon vos horaires. Touchez pour corriger.</p>
 <h3>Coupure journalière</h3><dl id="cj"></dl>
 <label class="ck"><input type="checkbox" id="sp"><span>Coupure fractionnée 3 h + 9 h<small style="color:var(--soft)">3 h prises dans la journée, à compter aussi dans les pauses</small></span></label>
-<p class="s">Normale : 11 h ou plus. Réduite : de 9 h à moins de 11 h, 3 fois au maximum entre deux repos hebdomadaires. La coupure doit tenir dans les 24 h qui suivent la prise de service. Conducteur seul, à titre indicatif : le chronotachygraphe fait foi.</p></div>
+<p class="s">Normale : 11 h ou plus. Réduite : moins de 11 h, jamais moins de 9 h, 3 fois au maximum entre deux coupures de semaine. La coupure doit tenir dans les 24 h qui suivent la prise de service. Conducteur seul, à titre indicatif : le chronotachygraphe fait foi.</p>
+<h3>Coupure de semaine, 24 h ou 45 h</h3><dl id="ch"></dl>
+<p class="s">Normale : 45 h ou plus. Réduite : moins de 45 h, jamais moins de 24 h. Les heures qui manquent se rattrapent en une seule fois, avant la fin de la 3e semaine suivante, collées à une coupure d’au moins 9 h.</p></div>
 <div class="btns"><button id="copy">Copier le dernier jour</button><button id="auto">Revenir en automatique</button><button id="del">Supprimer le jour</button><button id="undo" hidden>Annuler</button></div>
 </fieldset></div>
 <div><h2>Détail du jour</h2><dl id="dd"></dl></div>
@@ -123,7 +125,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p><strong>Confidentialité :</strong> vos heures et votre salaire ne sont ni envoyés, ni enregistrés sur un serveur. Ils existent seulement sur votre téléphone. Ni le créateur ni personne d’autre ne peut les voir.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.7 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.8 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -197,10 +199,10 @@ function warn(x,o){const a=mins(x.a);let z=mins(x.z);if(a===null||z===null)retur
 function shifts(){return Object.keys(days).sort().filter(k=>!off(days[k])&&info(days[k]).ok).map(k=>{const[y,m,d]=k.split('-').map(Number),o=Date.UTC(y,m-1,d)/6e4,a=mins(days[k].a);let z=mins(days[k].z);if(z<a)z+=1440;return{k,a:o+a,z:o+z,sp:!!days[k].sp}})}
 // coupure entre la journée p et la suivante n
 function rest(p,n){const g=n.a-p.z,amp=p.z-p.a;
- if(g>=1440)return{g,c:'h',t:g>=2700?'Repos hebdomadaire normal':'Repos hebdomadaire réduit'};
+ if(g>=1440)return{g,c:'h',t:g>=2700?'Coupure de 45 h, normale':'Coupure de 24 h, réduite'};
  if(p.sp&&g>=540&&amp<=900)return{g,c:'n',t:'Normale, fractionnée'};
  const u=Math.min(g,1440-amp);
- return u>=660?{g,c:'n',t:'Normale'}:u>=540?{g,c:'r',t:g>=660?'Réduite : journée de plus de 13 h':'Réduite'}:{g,c:'x',t:g<540?'Insuffisante : moins de 9 h':'Insuffisante : journée de plus de 15 h'}}
+ return u>=660?{g,c:'n',t:'Normale'}:u>=540?{g,c:'r',t:g>=660?'Réduite : journée de plus de 13 h':'Réduite'}:{g,c:'x',t:g<540?'Insuffisante : jamais moins de 9 h':'Insuffisante : journée de plus de 15 h'}}
 function clock(m){const d=new Date(m*6e4);return d.toLocaleDateString('fr-FR',{weekday:'short',timeZone:'UTC'})+' '+String(d.getUTCHours()).padStart(2,'0')+'h'+String(d.getUTCMinutes()).padStart(2,'0')}
 // coupures réduites depuis le dernier repos hebdomadaire, jusqu'à la journée i
 function reduced(L,i){let n=0;for(;i>0;i--){const c=rest(L[i-1],L[i]).c;if(c==='h')break;if(c==='r')n++}return n}
@@ -211,7 +213,15 @@ function coupures(){const L=shifts(),i=L.findIndex(x=>x.k===sel);if(i<0)return'<
  else{const red=amp<=900;
   h+=s.sp&&red?row('Reprise, coupure fractionnée',clock(s.z+540),'9 h après la fin'):
    row('Reprise, coupure réduite',red?clock(s.z+540):'–',red?'9 h après la fin':'impossible, journée de plus de 15 h')+row('Reprise, coupure normale',amp<=780?clock(s.z+660):'–',amp<=780?'11 h après la fin':'impossible, journée de plus de 13 h')}
- return h+row('Coupures réduites utilisées',n+' / 3',n>3?'Maximum dépassé':'depuis le dernier repos hebdomadaire')}
+ return h+row('Coupures réduites utilisées',n+' / 3',n>3?'Maximum dépassé':'depuis la dernière coupure de semaine')}
+function semaine(){const L=shifts(),i=L.findIndex(x=>x.k===sel);if(i<0)return'<p class="s">Saisissez vos horaires pour voir la coupure.</p>';
+ const s=L[i],nx=L[i+1]&&rest(s,L[i+1]);let j=i;while(j>0&&rest(L[j-1],L[j]).c!=='h')j--;
+ const la=j>0?rest(L[j-1],L[j]):null,show=(a,q)=>row(a,hm(q.g/60),q.t+(q.g<2700?'. À rattraper : '+hm((2700-q.g)/60):''));
+ let h=la?show('Dernière coupure, avant '+clock(L[j].a).replace(' ',' à '),la):'';
+ if(nx&&nx.c==='h')return h+show('Après cette journée',nx);
+ if(!nx)h+=row('Reprise, coupure de 24 h',clock(s.z+1440),'réduite'+(la&&la.g<2700?'. La dernière était déjà réduite : prenez 45 h':''))+row('Reprise, coupure de 45 h',clock(s.z+2700),'normale');
+ if(la){const lim=L[j].a+8640;h+=row('Prochaine coupure, au plus tard',clock(lim),s.z>lim?'Limite dépassée':'6 périodes de 24 h après la dernière')}
+ return h||'<p class="s">Aucune coupure de semaine dans les jours saisis.</p>'}
 function hours(ks,base,top){const c={t:0,n:0,p:0,f:0,dt:0,dp:0,df:0};
  for(const k of ks){const o=info(days[k]);if(!o.ok)continue;const q=days[k].k==='p'?'p':days[k].k==='f'?'f':'t';c[q]+=o.h;c['d'+q]++;c.n+=o.n}
  const h=c.t+c.p+c.f,left=h<base?'Encore '+hm(base-h)+' avant '+base+' h':h<top?hm(h-base)+' au-delà de '+base+' h. Encore '+hm(top-h)+' avant +'+S.p2+' %':hm(h-top)+' à +'+S.p2+' % (au-delà de '+top+' h)';
@@ -236,7 +246,7 @@ function draw(){
  $('mp').textContent=!any?'':done?'Le total compte les '+S.mg+' h garanties et la prime qualité : ce n’est donc pas la somme exacte des semaines. Les heures sup. peuvent être payées sur le bulletin du mois suivant.':'Le total du mois apparaîtra ici le '+fmt(fin,{day:'numeric',month:'long'})+', dernier jour ouvrable du mois.';
  const x=days[sel]||{},work=!off(x),ps=FR.filter(([k])=>o.fr[k]);
  document.querySelectorAll('#ty button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===(off(x)?x.k:'t')));
- $('cj').innerHTML=work?coupures():'';$('sp').checked=!!x.sp;$('sp').disabled=!o.ok;
+ $('cj').innerHTML=work?coupures():'';$('ch').innerHTML=work?semaine():'';$('sp').checked=!!x.sp;$('sp').disabled=!o.ok;
  $('cg').hidden=work;$('rg').hidden=x.k!=='p';$('cs').textContent='Compté '+hm(S.pd)+' pour la journée.';
  $('hw').innerHTML=hours(Object.keys(w.d),S.h1,S.h2);
  const mk=Object.keys(days).filter(k=>k.startsWith(sel.slice(0,7))),y=sel.slice(0,4);
