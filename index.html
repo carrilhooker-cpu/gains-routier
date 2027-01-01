@@ -111,7 +111,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <div><h2 id="mt"></h2><dl id="md"></dl><p class="s" id="mp"></p></div>
 </div></section>
 <section class="band"><div class="in"><details id="set"><summary>Mes taux et montants</summary><h3>Votre contrat</h3><div class="ty ct" role="group" aria-label="Type de contrat"><button data-mg="169">Régional<small>169 h par mois</small></button><button data-mg="186">National<small>186 h par mois</small></button></div><p class="s">Regardez votre fiche de paie, à côté du salaire de base : 169 h ou 186 h.</p>
-<p class="s">Changer une valeur recalcule aussi les jours passés. Le net est une estimation : un pourcentage moyen de cotisations, impôt compris, est retiré du brut.</p>
+<p id="dep" style="max-width:68ch"></p><p class="s">Le net est une estimation : un pourcentage moyen de cotisations, impôt compris, est retiré du brut.</p>
 <fieldset id="ss" disabled class="f"></fieldset><div class="btns"><button id="rs">Rétablir les valeurs de départ</button></div></details>
 <details><summary>Sauvegarde</summary><p class="s">Si vous changez de téléphone, copiez la sauvegarde et gardez-la dans un message ou une note. Sur le nouveau téléphone, collez-la ici puis touchez Restaurer. La restauration remplace les données présentes.</p>
 <textarea id="bk" aria-label="Texte de la sauvegarde" rows="4" style="width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px"></textarea>
@@ -122,7 +122,7 @@ summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
 <p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
 <p><strong>Confidentialité :</strong> vos heures et votre salaire ne sont ni envoyés, ni enregistrés sur un serveur. Ils existent seulement sur votre téléphone. Ni le créateur ni personne d’autre ne peut les voir.</p>
 <p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
-<small>Version 1.13 · © 2027 Fábio Carrilho</small></div></footer>
+<small>Version 1.14 · © 2027 Fábio Carrilho</small></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -140,9 +140,17 @@ const monday=s=>add(s,-((dt(s).getDay()+6)%7));
 const fmt=(s,o)=>dt(s).toLocaleDateString('fr-FR',o);
 const mins=t=>/^\d\d:\d\d$/.test(t||'')?+t.slice(0,2)*60+ +t.slice(3):null;
 const over=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
-let days={},S={...DEF},sel=iso(new Date()),store=null,ready=false,undo=null;
+let days={},S={...DEF},H={'0000-00':{...DEF}},sel=iso(new Date()),store=null,ready=false,undo=null;
 
-function info(x){
+// H : valeurs par mois de départ. '0000-00' vaut depuis toujours. S : valeurs du mois affiché.
+const keyAt=m=>Object.keys(H).filter(k=>k<=m).sort().pop();
+const at=k=>H[keyAt(k.slice(0,7))];
+// change des valeurs à partir du mois affiché ; les mois d'avant déjà remplis gardent les leurs
+function edit(ch){const m=sel.slice(0,7),old={...at(m)};let k=keyAt(m);
+ if(k!==m&&Object.keys(days).some(d=>d.slice(0,7)>=k&&d.slice(0,7)<m)){k=m;H[m]={...old}}
+ for(const f in ch){for(const j of Object.keys(H).filter(j=>j>=k).sort()){if(H[j][f]!==old[f])break;H[j][f]=ch[f]}}
+ S=at(m);save('settings');sets();draw()}
+function info(x,S){
  const o={h:0,n:0,fr:{},frais:0,ok:false};if(!x)return o;
  if(off(x)){o.h=S.pd;o.ok=true;return o}
  const a=mins(x.a);let z=mins(x.z);if(a===null||z===null||a===z)return o;
@@ -155,37 +163,37 @@ function info(x){
  for(const[k]of FR){o.fr[k]=k in f?!!f[k]:au[k];if(o.fr[k])o.frais+=S[k]}
  return o}
 function bands(from,h,h1,h2){const to=from+h;return[over(from,to,0,h1),over(from,to,h1,h2),over(from,to,h2,1e9)]}
-const rates=()=>[S.r,S.r*(1+S.p1/100),S.r*(1+S.p2/100)];
-function week(s){const m=monday(s),R=rates(),w={h:0,n:0,cp:0,b:[0,0,0],frais:0,g:0,d:{}},ks=[0,1,2,3,4,5,6].map(i=>add(m,i));
+const rates=S=>[S.r,S.r*(1+S.p1/100),S.r*(1+S.p2/100)];
+function week(s){const m=monday(s),w={h:0,n:0,cp:0,net:0,nu:0,be:[0,0,0],b:[0,0,0],frais:0,g:0,d:{}},ks=[0,1,2,3,4,5,6].map(i=>add(m,i));
  ks.forEach(k=>w.d[k]=null);
  // congés et fériés d'abord : les heures travaillées prennent les majorations, quel que soit l'ordre des jours
- for(const k of[...ks.filter(k=>off(days[k])),...ks.filter(k=>!off(days[k]))]){const o=info(days[k]),c=days[k]?.k==='p';o.cp=c?S.cp:0;o.b=c?[0,0,0]:bands(w.h,o.h,S.h1,S.h2);
-  o.g=o.b.reduce((t,v,j)=>t+v*R[j],0)+o.n*S.n+o.cp;w.cp+=o.cp;w.d[k]=o;w.h+=o.h;w.n+=o.n;w.g+=o.g;w.frais+=o.frais;o.b.forEach((v,j)=>w.b[j]+=v)}
+ for(const k of[...ks.filter(k=>off(days[k])),...ks.filter(k=>!off(days[k]))]){const S=at(k),R=rates(S),o=info(days[k],S),c=days[k]?.k==='p';o.cp=c?S.cp:0;o.b=c?[0,0,0]:bands(w.h,o.h,S.h1,S.h2);
+  o.g=o.b.reduce((t,v,j)=>t+v*R[j],0)+o.n*S.n+o.cp;o.net=o.g*(1-S.d/100);o.nu=o.n*S.n;o.be=o.b.map((v,j)=>v*R[j]);w.net+=o.net;w.nu+=o.nu;o.be.forEach((v,j)=>w.be[j]+=v);w.cp+=o.cp;w.d[k]=o;w.h+=o.h;w.n+=o.n;w.g+=o.g;w.frais+=o.frais;o.b.forEach((v,j)=>w.b[j]+=v)}
  return w}
-function month(s){const p=s.slice(0,7),R=rates();let h=0,n=0,frais=0,dp=0;
- for(const k in days)if(k.startsWith(p)){const o=info(days[k]);if(days[k].k==='p')dp++;h+=o.h;n+=o.n;frais+=o.frais}
+function month(s){const p=s.slice(0,7),S=at(s),R=rates(S);let h=0,n=0,frais=0,dp=0;
+ for(const k in days)if(k.startsWith(p)){const o=info(days[k],S);if(days[k].k==='p')dp++;h+=o.h;n+=o.n;frais+=o.frais}
  const b=bands(0,S.mg,S.m1,S.m2),base=b.reduce((t,v,j)=>t+v*R[j],0);
  const e=h>S.mg?bands(S.mg,h-S.mg,S.m1,S.m2):[0,0,0];
  const cx=dp*(S.cp-base/26);
- return{h,n,frais,base,e,dp,cx,g:base+cx+e.reduce((t,v,j)=>t+v*R[j],0)+n*S.n+S.q}}
+ const g=base+cx+e.reduce((t,v,j)=>t+v*R[j],0)+n*S.n+S.q;
+ return{h,n,frais,base,e,dp,cx,g,net:g*(1-S.d/100)}}
 function weeks(s){const p=s.slice(0,7),out=[];
- for(let m=monday(p+'-01');m.slice(0,7)<=p;m=add(m,7)){const w=week(m),x={h:0,g:0,frais:0},ks=Object.keys(w.d).filter(k=>k.startsWith(p));
-  for(const k of ks){x.h+=w.d[k].h;x.g+=w.d[k].g;x.frais+=w.d[k].frais}
+ for(let m=monday(p+'-01');m.slice(0,7)<=p;m=add(m,7)){const w=week(m),x={h:0,g:0,net:0,frais:0},ks=Object.keys(w.d).filter(k=>k.startsWith(p));
+  for(const k of ks){x.h+=w.d[k].h;x.g+=w.d[k].g;x.net+=w.d[k].net;x.frais+=w.d[k].frais}
   const a=dt(ks[0]).getDate(),z=dt(ks.at(-1)).getDate();x.t=a===z?'Le '+(a===1?'1er':a):'Du '+(a===1?'1er':a)+' au '+z;out.push(x)}
  return out}
 // gagné du 1er du mois jusqu'au jour s inclus
-function cumul(s){const p=s.slice(0,7),c={h:0,g:0,frais:0,n:0,nu:0};
- for(let m=monday(p+'-01');m<=s;m=add(m,7)){const w=week(m);for(const k in w.d)if(k.startsWith(p)&&k<=s&&w.d[k].ok){c.h+=w.d[k].h;c.g+=w.d[k].g;c.frais+=w.d[k].frais;c.nu+=w.d[k].n;c.n++}}
+function cumul(s){const p=s.slice(0,7),c={h:0,g:0,net:0,frais:0,n:0,nu:0};
+ for(let m=monday(p+'-01');m<=s;m=add(m,7)){const w=week(m);for(const k in w.d)if(k.startsWith(p)&&k<=s&&w.d[k].ok){c.h+=w.d[k].h;c.g+=w.d[k].g;c.net+=w.d[k].net;c.frais+=w.d[k].frais;c.nu+=w.d[k].n;c.n++}}
  return c}
 function monthEnd(s){const[y,m]=s.split('-').map(Number),d=new Date(y,m,0);while(d.getDay()===0)d.setDate(d.getDate()-1);return iso(d)}
 // régional 169 h (39 h par semaine), national 186 h (43 h par semaine)
 const cpOf=mg=>Math.round(S.r*(S.m1+(mg-S.m1)*(1+S.p1/100))/26*100)/100;
-function contract(mg){if(mg===S.mg)return;const ex=Math.abs(S.cp-cpOf(S.mg))<.02;S.mg=mg;S.pd=mg===186?8.6:7.8;if(ex)S.cp=cpOf(mg);save('settings');sets();draw()}
-const net=g=>g*(1-S.d/100);
+function contract(mg){if(mg===S.mg)return;const c={mg,pd:mg===186?8.6:7.8};if(Math.abs(S.cp-cpOf(S.mg))<.02)c.cp=cpOf(mg);edit(c)}
 const row=(a,v,s='',c='')=>`<div class="${c}"><dt>${a}${s?`<small>${s}</small>`:''}</dt><dd>${v}</dd></div>`;
-function lines(o){const R=rates(),N=['Heures normales','Heures à +'+S.p1+' %','Heures à +'+S.p2+' %'];
- return(o.cp?row('Indemnité de congés payés',eur(o.cp)):'')+o.b.map((v,j)=>v>0?row(N[j],eur(v*R[j]),hm(v)+' × '+tx(R[j])):'').join('')+(o.n>0?row('Majoration de nuit',eur(o.n*S.n),hm(o.n)+' × '+tx(S.n)):'')}
-const tail=o=>row('Brut',eur(o.g))+row('Net estimé',eur(net(o.g)))+row('Frais de route',eur(o.frais),'sans cotisations')+row('Total à percevoir',eur(net(o.g)+o.frais),'','t');
+function lines(o){const R=rates(S),pr=(h,v,u)=>hm(h)+(Math.abs(v-h*u)<.005?' × '+tx(u):''),N=['Heures normales','Heures à +'+S.p1+' %','Heures à +'+S.p2+' %'];
+ return(o.cp?row('Indemnité de congés payés',eur(o.cp)):'')+o.b.map((v,j)=>v>0?row(N[j],eur(o.be[j]),pr(v,o.be[j],R[j])):'').join('')+(o.n>0?row('Majoration de nuit',eur(o.nu),pr(o.n,o.nu,S.n)):'')}
+const tail=o=>row('Brut',eur(o.g))+row('Net estimé',eur(o.net))+row('Frais de route',eur(o.frais),'sans cotisations')+row('Total à percevoir',eur(o.net+o.frais),'','t');
 
 function warn(x,o){const a=mins(x.a);let z=mins(x.z);if(a===null||z===null)return'';
  if(a===z)return'Le début et la fin sont identiques. Vérifiez vos horaires.';
@@ -196,24 +204,25 @@ function warn(x,o){const a=mins(x.a);let z=mins(x.z);if(a===null||z===null)retur
  if(o.fr.un&&o.fr.al)return'Repas unique et repas du midi sont cochés. Pour un même repas, gardez-en un seul.';
  return''}
 function hours(ks,base,top){const c={t:0,n:0,p:0,f:0,dt:0,dp:0,df:0};
- for(const k of ks){const o=info(days[k]);if(!o.ok)continue;const q=days[k].k==='p'?'p':days[k].k==='f'?'f':'t';c[q]+=o.h;c['d'+q]++;c.n+=o.n}
+ for(const k of ks){const o=info(days[k],at(k));if(!o.ok)continue;const q=days[k].k==='p'?'p':days[k].k==='f'?'f':'t';c[q]+=o.h;c['d'+q]++;c.n+=o.n}
  const h=c.t+c.p+c.f,left=h<base?'Encore '+hm(base-h)+' avant '+base+' h':h<top?hm(h-base)+' au-delà de '+base+' h. Encore '+hm(top-h)+' avant +'+S.p2+' %':hm(h-top)+' à +'+S.p2+' % (au-delà de '+top+' h)';
  return`<p class="big">${hm(h)}</p><div class="bar"><i style="width:${Math.min(100,h/top*100)}%"></i></div><p class="s" style="margin:0 0 8px">${left}</p><dl>`+row('Travail',hm(c.t),c.dt+' j')+(c.dp?row('Congés',hm(c.p),c.dp+' j'):'')+(c.df?row('Fériés',hm(c.f),c.df+' j'):'')+row('Dont heures de nuit',hm(c.n))+'</dl>'}
 function draw(){
- const w=week(sel),o=w.d[sel],m=monday(sel),M=month(sel),R=rates();
+ const w=week(sel),o=w.d[sel],m=monday(sel),M=month(sel),R=rates(S=at(sel));sets();
+ $('dep').textContent='Valeurs de '+fmt(sel,{month:'long',year:'numeric'})+'. Un changement compte à partir de ce mois : les mois d’avant gardent leurs valeurs. Pour corriger un ancien mois, ouvrez d’abord une de ses journées.';
  $('wk').textContent=fmt(m,{day:'numeric',month:'short'})+' au '+fmt(add(m,6),{day:'numeric',month:'short'});
  const nm=fmt(sel,{weekday:'long',day:'numeric',month:'long'}),cap=nm[0].toUpperCase()+nm.slice(1);
  $('dn').textContent=cap;$('ft').textContent=cap;
- $('dv').textContent=eur(net(o.g)+o.frais);$('ds').textContent=o.ok?hm(o.h)+' payées, '+eur(o.g)+' brut':'Saisissez le début et la fin de la journée';
- $('wv').textContent=eur(net(w.g)+w.frais);$('ws').textContent=hm(w.h)+', '+eur(w.g)+' brut';
+ $('dv').textContent=eur(o.net+o.frais);$('ds').textContent=o.ok?hm(o.h)+' payées, '+eur(o.g)+' brut':'Saisissez le début et la fin de la journée';
+ $('wv').textContent=eur(w.net+w.frais);$('ws').textContent=hm(w.h)+', '+eur(w.g)+' brut';
  const C=cumul(sel),d1=dt(sel).getDate();
- $('cn').textContent='Cumul du mois, '+(d1===1?'le 1er ':'du 1er au '+d1+' ')+fmt(sel,{month:'long'});$('cv').textContent=eur(net(C.g)+C.frais);$('cx').textContent=hm(C.h)+', '+eur(C.g)+' brut, '+C.n+(C.n>1?' jours':' jour');$('cy').textContent='Tout compris : '+eur(C.frais)+' de paniers et frais, '+hm(C.nu)+' de nuit ('+eur(C.nu*S.n)+' brut)';
+ $('cn').textContent='Cumul du mois, '+(d1===1?'le 1er ':'du 1er au '+d1+' ')+fmt(sel,{month:'long'});$('cv').textContent=eur(C.net+C.frais);$('cx').textContent=hm(C.h)+', '+eur(C.g)+' brut, '+C.n+(C.n>1?' jours':' jour');$('cy').textContent='Tout compris : '+eur(C.frais)+' de paniers et frais, '+hm(C.nu)+' de nuit ('+eur(C.nu*S.n)+' brut)';
  $('days').innerHTML=Object.keys(w.d).map(k=>`<button data-d="${k}" aria-pressed="${k===sel}"><span>${fmt(k,{weekday:'short'}).slice(0,3)}</span><b>${dt(k).getDate()}</b><span>${days[k]?.k==='p'?'congé':days[k]?.k==='f'?'férié':w.d[k].ok?hm(w.d[k].h):'–'}</span></button>`).join('');
  $('dd').innerHTML=o.ok?lines(o)+tail(o):'<p class="s">Le calcul apparaît ici dès que vous saisissez vos horaires.</p>';
  $('wd').innerHTML=w.h?lines(w)+tail(w):'<p class="s">Aucun jour enregistré cette semaine.</p>';
  const mn=fmt(sel,{month:'long',year:'numeric'});$('mt').textContent=mn[0].toUpperCase()+mn.slice(1);
  const wl=weeks(sel),any=wl.some(x=>x.h>0),fin=monthEnd(sel),done=iso(new Date())>=fin;
- let run=0;const list=wl.map(x=>{const v=net(x.g)+x.frais;run+=v;return row(x.t,x.h?eur(v):'–',x.h?hm(x.h)+', '+eur(x.g)+' brut<br>Cumul : '+eur(run):'aucun jour saisi')}).join('');
+ let run=0;const list=wl.map(x=>{const v=x.net+x.frais;run+=v;return row(x.t,x.h?eur(v):'–',x.h?hm(x.h)+', '+eur(x.g)+' brut<br>Cumul : '+eur(run):'aucun jour saisi')}).join('');
  const full=row('Salaire de base',eur(M.base),S.mg+' h garanties, '+hm(M.h)+' enregistrées')+[0,1,2].map(j=>M.e[j]>0?row('Heures sup. '+['','+'+S.p1+' %','+'+S.p2+' %'][j],eur(M.e[j]*R[j]),hm(M.e[j])):'').join('')+(M.dp?row('Complément congés payés',eur(M.cx),M.dp+' j : '+eur(S.cp)+' au lieu de '+eur(M.base/26)):'')+(M.n?row('Majoration de nuit',eur(M.n*S.n),hm(M.n)):'')+row('Prime qualité',eur(S.q))+tail(M);
  $('md').innerHTML=list+(any&&done?'<h3>Total du mois</h3>'+full:'');
  $('mp').textContent=!any?'':done?'Le total compte les '+S.mg+' h garanties et la prime qualité : ce n’est donc pas la somme exacte des semaines. Les heures sup. peuvent être payées sur le bulletin du mois suivant.':'Le total du mois apparaîtra ici le '+fmt(fin,{day:'numeric',month:'long'})+', dernier jour ouvrable du mois.';
@@ -232,13 +241,13 @@ function draw(){
  $('auto').hidden=!work||!Object.keys(x.f||{}).length;$('del').hidden=!days[sel];$('copy').hidden=!!days[sel]||!last();
 }
 function fill(){const x=days[sel]||{};$('k').value=off(x)?x.k:'t';for(const i of['a','z','b','bn'])if($(i)!==document.activeElement)$(i).value=x[i]??''}
-const last=()=>Object.keys(days).filter(k=>k<sel&&!off(days[k])&&info(days[k]).ok).sort().pop();
+const last=()=>Object.keys(days).filter(k=>k<sel&&!off(days[k])&&info(days[k],S).ok).sort().pop();
 function go(s){document.activeElement?.blur?.();sel=s;undo=null;$('to').value='';$('undo').hidden=true;fill();draw()}
 
 const KEY='gains-v1',q={},pend={};
 function save(id){
  const v=id==='settings'?{...S}:days[id]?JSON.parse(JSON.stringify(days[id])):null;
- if(!store){try{localStorage[KEY]=JSON.stringify({days,S});say('Enregistré sur ce téléphone.')}catch{say('Impossible d’enregistrer.')}return}
+ if(!store){try{localStorage[KEY]=JSON.stringify({days,S:at('9999-99'),H});say('Enregistré sur ce téléphone.')}catch{say('Impossible d’enregistrer.')}return}
  pend[id]=(pend[id]||0)+1;say('Enregistrement…');
  q[id]=(q[id]||Promise.resolve()).then(()=>v?store.doc(id).set(v):store.doc(id).delete()).then(()=>say('Enregistré.'),()=>say('Impossible d’enregistrer. Vérifiez le réseau et modifiez à nouveau le jour.')).finally(()=>pend[id]--)}
 const say=t=>$('msg').textContent=t;
@@ -248,8 +257,8 @@ function put(x){if(x)days[sel]=x;else delete days[sel];save(sel);fill();draw()}
 $('fr').innerHTML=FR.map(([k,n])=>`<label class="ck"><input type="checkbox" id="f-${k}"><span>${n}<small id="h-${k}" hidden>modifié à la main</small></span><span id="v-${k}"></span></label>`).join('');
 $('ss').innerHTML=Object.keys(LAB).map(k=>`<label>${LAB[k]}<input id="s-${k}" inputmode="decimal"></label>`).join('');
 function sets(){for(const k in LAB){const e=$('s-'+k);if(e!==document.activeElement)e.value=String(S[k]).replace('.',',')}}
-$('ss').addEventListener('change',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value.replace(',','.'));if(v>=0&&isFinite(v)){S[k]=v;save('settings')}e.target.value=String(S[k]).replace('.',',');draw()});
-$('rs').onclick=()=>{if(!ready)return;S={...DEF};save('settings');sets();draw()};
+$('ss').addEventListener('change',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value.replace(',','.'));if(v>=0&&isFinite(v)){e.target.blur();if(v!==S[k])edit({[k]:v})}e.target.value=String(S[k]).replace('.',',');draw()});
+$('rs').onclick=()=>{if(!ready)return;edit({...DEF})};
 for(const i of['k','a','z','b','bn'])$(i).addEventListener('change',()=>{const x={...(days[sel]||{}),k:$('k').value,a:$('a').value,z:$('z').value,b:+$('b').value||0,bn:+$('bn').value||0};
  if((i==='a'||i==='z')&&x.f){const f={};if(x.f.dc)f.dc=true;if(Object.keys(f).length)x.f=f;else delete x.f}
  put(x.k==='t'&&!x.a&&!x.z&&!x.b?null:x)});
@@ -268,13 +277,14 @@ $('days').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.d)};
 $('prev').onclick=()=>go(add(sel,-7));$('next').onclick=()=>go(add(sel,7));$('today').onclick=()=>go(iso(new Date()));
 sets();fill();draw();say('Ouverture de vos données…');
 
-function clean(o){const nd={},ns={...DEF};
- for(const k in DEF)if(Number.isFinite(o?.S?.[k])&&o.S[k]>=0)ns[k]=o.S[k];
+function clean(o){const nd={},nh={},val=s=>{const n={...DEF};for(const k in DEF)if(Number.isFinite(s?.[k])&&s[k]>=0)n[k]=s[k];return n};
+ for(const[m,s]of Object.entries(o?.H||{}))if(/^\d{4}-\d\d$/.test(m)&&s&&typeof s==='object')nh[m]=val(s);
+ if(!nh['0000-00'])nh['0000-00']=val(o?.S);
  for(const[k,x]of Object.entries(o?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x==='object'){
   const y={k:off(x)?x.k:'t',a:mins(x.a)===null?'':x.a,z:mins(x.z)===null?'':x.z,b:+x.b||0,bn:+x.bn||0},f={};
   for(const[n]of FR)if(typeof x.f?.[n]==='boolean')f[n]=x.f[n];
   if(Object.keys(f).length)y.f=f;nd[k]=y}
- days=nd;S=ns}
+ days=nd;H=nh;S=at(sel)}
 let raw=null;try{raw=localStorage[KEY]}catch{}
 try{clean(JSON.parse(raw||'{}'))}catch{}
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ua=navigator.userAgent;
@@ -289,7 +299,7 @@ $('skip').onclick=()=>intro(false);
 say('');open();navigator.storage?.persist?.();
 $('wgo').onclick=()=>{$('set').open=true;$('set').scrollIntoView();$('s-r').focus()};
 $('wok').onclick=()=>{save('settings');$('wel').hidden=true};
-$('bc').onclick=async()=>{const v=JSON.stringify({days,S});$('bk').value=v;try{await navigator.clipboard.writeText(v);$('bm').textContent='Sauvegarde copiée.'}catch{$('bk').select();$('bm').textContent='Sélectionnez le texte et copiez-le.'}};
+$('bc').onclick=async()=>{const v=JSON.stringify({days,S:at('9999-99'),H});$('bk').value=v;try{await navigator.clipboard.writeText(v);$('bm').textContent='Sauvegarde copiée.'}catch{$('bk').select();$('bm').textContent='Sélectionnez le texte et copiez-le.'}};
 $('br').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o.days!=='object'||!o.days)throw 0;clean(o);save('settings');$('wel').hidden=true;go(sel);sets();$('bm').textContent=Object.keys(days).length+(Object.keys(days).length>1?' jours restaurés.':' jour restauré.')}catch{$('bm').textContent='Ce texte n’est pas une sauvegarde valide.'}};
 if('serviceWorker'in navigator){
  const sw=navigator.serviceWorker;let had=!!sw.controller;
