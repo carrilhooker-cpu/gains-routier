@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Gains Routier</title>
+<meta name="description" content="Calcul du salaire pour conducteurs routiers : heures, nuit, frais et congés.">
+<meta name="author" content="Fábio Carrilho">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Gains Routier"><meta name="theme-color" content="#0a4da2">
+<style>
+@font-face{font-family:Overpass;font-weight:400;src:url(f400.woff2)}
+@font-face{font-family:Overpass;font-weight:600;src:url(f600.woff2)}
+@font-face{font-family:Overpass;font-weight:800;src:url(f800.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--ink:light-dark(#111722,#eef2f8);--soft:light-dark(#555e6c,#a9b4c4);--line:light-dark(#c9ced6,#33415a);--sign:light-dark(#0a4da2,#0b4690);--act:light-dark(#0a4da2,#8fbcff);--zone:light-dark(#f2f2ee,#131d30);--yel:#ffd100}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:24px max(16px,5vw)}.in{max-width:1080px;margin:auto}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer;background:none;border:1.5px solid var(--line);padding:4px 14px}
+button:disabled,fieldset:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px #111}
+h1{font-size:20px;margin:0;font-weight:800}.logo{display:flex;align-items:center;gap:12px}.logo svg{width:58px;flex:none}.logo h1{font-size:24px;line-height:1.15}
+#splash{position:fixed;inset:0;z-index:9;background:#0a4da2;color:#fff;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;animation:out .4s 1.3s forwards}
+#splash svg{width:170px}#splash b{font-size:40px;line-height:1.1;font-weight:800;margin-top:10px}#splash span{margin-top:8px}
+@keyframes out{to{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){#splash{display:none}}
+footer{background:var(--sign);color:#fff}footer p{margin:0 0 12px;max-width:62ch}footer .logo{margin-bottom:18px}footer .logo b{font-size:24px;font-weight:800}footer small{font-size:14px}
+h1 small{display:block;font-size:14px;font-weight:400}h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800}
+.top,.nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#hero{background:var(--sign);color:#fff;padding-block:18px 26px}
+#hero button{border-color:#fff8}
+.sign{border:4px solid #fff;border-radius:18px;padding:20px clamp(16px,4vw,36px);margin:16px 0;display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:end}
+.sign b{display:block;font-size:clamp(44px,11vw,84px);line-height:1;font-weight:800;letter-spacing:-.02em}
+.sign .wk b{font-size:clamp(32px,7vw,54px)}
+.sign p{margin:0}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#days button{padding:8px 2px;display:grid;gap:2px;justify-items:center;line-height:1.2;font-size:14px;border-color:#fff6}
+#days b{font-size:18px}
+#days [aria-pressed=true]{background:var(--yel);color:#111;border-color:var(--yel)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+fieldset{border:0;padding:0;margin:0}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:600;font-size:15px}
+.f input,.f select{display:block;width:100%;margin-top:4px;background:var(--bg);border:1.5px solid var(--line);padding:6px 10px;-webkit-appearance:none;appearance:none}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;font-size:16px;border-bottom:1px solid var(--line)}
+.ck input{width:22px;height:22px;min-height:0;accent-color:#0a4da2;margin:0}.ck small{display:block;color:var(--act);font-size:14px;line-height:1.2}.ck small[hidden]{display:none}.ck span:last-child{margin-left:auto}
+h3{font-size:17px;margin:20px 0 4px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+dd{margin:0;white-space:nowrap;font-weight:600}dt small{display:block;color:var(--soft);font-size:14px}
+dl .t{font-weight:800;font-size:20px;border-bottom:3px solid var(--act)}dl .t dd{font-weight:800}
+.zone{background:var(--zone)}.s{color:var(--soft);font-size:15px;max-width:68ch}
+summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
+#au{background:var(--zone);border-radius:10px;padding:4px 14px;margin-top:16px}#au div:last-child{border:0}#au:empty{display:none}
+[hidden]{display:none!important}
+.ty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}.ty button{font-weight:600;padding:4px}
+.ty [aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#fff}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:0}.bar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
+#msg{min-height:24px;font-size:15px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.sign{grid-template-columns:1fr;gap:14px}}
+</style></head><body>
+<div id="splash" aria-hidden="true"><svg viewBox="8 24 84 58" aria-hidden="true"><rect x="13" y="28" width="46" height="36" rx="3" fill="#fff"/><path d="M62 38h13l12 14v12H62z" fill="#ffd100"/><path d="M66 42h7l7 9H66z" fill="#0a4da2"/><rect x="13" y="64" width="74" height="5" fill="#fff"/><g fill="#111722" stroke="#fff" stroke-width="3"><circle cx="27" cy="71" r="7"/><circle cx="45" cy="71" r="7"/><circle cx="74" cy="71" r="7"/></g><path d="M45 37a10 10 0 1 0 0 18M26 43.500h14M26 48.500h13" fill="none" stroke="#0a4da2" stroke-width="3.600"/></svg><b>Gains Routier</b><span>Créée par Fábio Carrilho</span></div>
+<header id="hero" class="band"><div class="in">
+<div class="top"><div class="logo"><svg viewBox="8 24 84 58" aria-hidden="true"><rect x="13" y="28" width="46" height="36" rx="3" fill="#fff"/><path d="M62 38h13l12 14v12H62z" fill="#ffd100"/><path d="M66 42h7l7 9H66z" fill="#0a4da2"/><rect x="13" y="64" width="74" height="5" fill="#fff"/><g fill="#111722" stroke="#fff" stroke-width="3"><circle cx="27" cy="71" r="7"/><circle cx="45" cy="71" r="7"/><circle cx="74" cy="71" r="7"/></g><path d="M45 37a10 10 0 1 0 0 18M26 43.500h14M26 48.500h13" fill="none" stroke="#0a4da2" stroke-width="3.600"/></svg><h1>Gains Routier<small>Créée par Fábio Carrilho</small></h1></div><div class="nav"><button id="prev" aria-label="Semaine précédente">‹</button><span id="wk"></span><button id="next" aria-label="Semaine suivante">›</button><button id="today">Aujourd’hui</button></div></div>
+<div class="sign"><div><p id="dn"></p><b id="dv"></b><p id="ds"></p></div><div class="wk"><p>Cette semaine</p><b id="wv"></b><p id="ws"></p></div></div>
+<div id="days"></div><div id="msg" role="status" style="margin-top:10px"></div>
+</div></header>
+<main><section class="band zone" id="wel" hidden><div class="in"><h2>Avant de commencer</h2><p class="s">Prenez votre bulletin de paie et recopiez votre taux horaire, votre prime et vos autres montants. Les valeurs affichées sont des exemples. Vos données restent sur ce téléphone : personne d’autre ne les voit.</p><div class="btns"><button id="wgo">Régler mes taux</button><button id="wok">C’est fait</button></div></div></section>
+<section class="band"><div class="in two">
+<div><h2 id="ft"></h2><fieldset id="fs" disabled>
+<input type="hidden" id="k" value="t"><div class="ty" id="ty" role="group" aria-label="Type de journée"><button data-k="t">Travail</button><button data-k="p">Congé</button><button data-k="f">Férié</button></div>
+<div class="c" id="cg"><p class="s" id="cs"></p><div id="rg"><label for="to">Congé jusqu’au (inclus)</label><div class="btns" style="margin-top:4px"><input id="to" type="date" style="background:var(--bg);border:1.5px solid var(--line);padding:6px 10px"><button id="ap">Ajouter ces jours</button></div><p class="s">Du lundi au vendredi. Les jours déjà remplis ne changent pas.</p></div></div>
+<div class="f">
+
+<label class="w">Début<input id="a" type="time"></label><label class="w">Fin<input id="z" type="time"></label>
+<label class="w">Pauses, total (min)<input id="b" type="number" min="0" max="900" inputmode="numeric" placeholder="0"></label>
+<label class="w">Pause prise la nuit (min)<input id="bn" type="number" min="0" max="540" inputmode="numeric" placeholder="0"></label></div>
+<div class="w"><dl id="au" aria-live="polite"></dl><h3>Frais de route</h3><div id="fr"></div>
+<p class="s">Cochés automatiquement selon vos horaires. Touchez pour corriger.</p></div>
+<div class="btns"><button id="copy">Copier le dernier jour</button><button id="auto">Revenir en automatique</button><button id="del">Supprimer le jour</button><button id="undo" hidden>Annuler</button></div>
+</fieldset></div>
+<div><h2>Détail du jour</h2><dl id="dd"></dl></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in two">
+<div><h2>Heures de la semaine</h2><div id="hw"></div></div><div><h2>Heures du mois</h2><div id="hm"></div></div>
+</div></section>
+<section class="band zone"><div class="in two">
+<div><h2>Semaine</h2><dl id="wd"></dl></div>
+<div><h2 id="mt"></h2><dl id="md"></dl><p class="s" id="mp"></p></div>
+</div></section>
+<section class="band"><div class="in"><details id="set"><summary>Mes taux et montants</summary>
+<p class="s">Changer une valeur recalcule aussi les jours passés. Le net est une estimation : un pourcentage moyen de cotisations, impôt compris, est retiré du brut.</p>
+<fieldset id="ss" disabled class="f"></fieldset><div class="btns"><button id="rs">Rétablir les valeurs de départ</button></div></details>
+<details><summary>Sauvegarde</summary><p class="s">Si vous changez de téléphone, copiez la sauvegarde et gardez-la dans un message ou une note. Sur le nouveau téléphone, collez-la ici puis touchez Restaurer. La restauration remplace les données présentes.</p>
+<textarea id="bk" aria-label="Texte de la sauvegarde" rows="4" style="width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px"></textarea>
+<div class="btns"><button id="bc">Copier la sauvegarde</button><button id="br">Restaurer</button></div><p id="bm" role="status"></p></details></div></section>
+</main>
+<footer class="band"><div class="in"><div class="logo"><svg viewBox="8 24 84 58" aria-hidden="true"><rect x="13" y="28" width="46" height="36" rx="3" fill="#fff"/><path d="M62 38h13l12 14v12H62z" fill="#ffd100"/><path d="M66 42h7l7 9H66z" fill="#0a4da2"/><rect x="13" y="64" width="74" height="5" fill="#fff"/><g fill="#111722" stroke="#fff" stroke-width="3"><circle cx="27" cy="71" r="7"/><circle cx="45" cy="71" r="7"/><circle cx="74" cy="71" r="7"/></g><path d="M45 37a10 10 0 1 0 0 18M26 43.500h14M26 48.500h13" fill="none" stroke="#0a4da2" stroke-width="3.600"/></svg><b>Gains Routier</b></div>
+<h2>À propos</h2>
+<p>Application imaginée et créée par <strong>Fábio Carrilho</strong>, conducteur routier en France, pour aider les conducteurs à suivre leurs heures et leur salaire.</p>
+<p>Les montants sont des estimations. Seul votre bulletin de paie fait foi.</p>
+<small>Version 1.0 · © 2027 Fábio Carrilho</small></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const DEF={r:12.43,p1:25,p2:50,n:2.486,d:22,q:0,h1:35,h2:43,pd:7.8,cp:82.83,m1:152,mg:169,m2:186,al:16.85,ja:16.85,cc:9.14,un:10.37,dc:37.03};
+const LAB={r:'Taux horaire brut (€)',n:'Majoration de nuit par heure (€)',p1:'1re majoration (%)',p2:'2e majoration (%)',h1:'1re majoration après (h/semaine)',h2:'2e majoration après (h/semaine)',m1:'1re majoration après (h/mois)',mg:'Heures garanties par mois',m2:'2e majoration après (h/mois)',pd:'Heures par jour de congé',cp:'Indemnité par jour de congé (€ brut)',q:'Prime qualité par mois (€)',d:'Cotisations et impôt (%)',al:'Repas du midi (€)',ja:'Repas du soir (€)',cc:'Casse-croûte (€)',un:'Repas unique (€)',dc:'Découcher, sans repas (€)'};
+const FR=[['al','Repas du midi'],['ja','Repas du soir'],['cc','Casse-croûte'],['un','Repas unique'],['dc','Découcher']];
+const off=x=>x?.k==='p'||x?.k==='f';
+const eur=x=>x.toLocaleString('fr-FR',{style:'currency',currency:'EUR',useGrouping:true});
+const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>add(s,-((dt(s).getDay()+6)%7));
+const fmt=(s,o)=>dt(s).toLocaleDateString('fr-FR',o);
+const mins=t=>/^\d\d:\d\d$/.test(t||'')?+t.slice(0,2)*60+ +t.slice(3):null;
+const over=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+let days={},S={...DEF},sel=iso(new Date()),store=null,ready=false,undo=null;
+
+function info(x){
+ const o={h:0,n:0,fr:{},frais:0,ok:false};if(!x)return o;
+ if(off(x)){o.h=S.pd;o.ok=true;return o}
+ const a=mins(x.a);let z=mins(x.z);if(a===null||z===null||a===z)return o;
+ if(z<a)z+=1440;
+ const b=Math.max(0,+x.b||0),bn=Math.min(b,Math.max(0,+x.bn||0));
+ o.ok=true;o.h=Math.max(0,z-a-b)/60;
+ o.n=Math.min(o.h,Math.max(0,over(a,z,0,360)+over(a,z,1260,1800)+over(a,z,2700,3240)-bn)/60);
+ const f=x.f||{},dc=!!f.dc;
+ const au={al:a<=705&&z>=855||a<=2145&&z>=2295,ja:dc||a<=1125&&z>=1275,cc:a<300,un:false,dc:false};
+ for(const[k]of FR){o.fr[k]=k in f?!!f[k]:au[k];if(o.fr[k])o.frais+=S[k]}
+ return o}
+function bands(from,h,h1,h2){const to=from+h;return[over(from,to,0,h1),over(from,to,h1,h2),over(from,to,h2,1e9)]}
+const rates=()=>[S.r,S.r*(1+S.p1/100),S.r*(1+S.p2/100)];
+function week(s){const m=monday(s),R=rates(),w={h:0,n:0,cp:0,b:[0,0,0],frais:0,g:0,d:{}},ks=[0,1,2,3,4,5,6].map(i=>add(m,i));
+ ks.forEach(k=>w.d[k]=null);
+ // congés et fériés d'abord : les heures travaillées prennent les majorations, quel que soit l'ordre des jours
+ for(const k of[...ks.filter(k=>off(days[k])),...ks.filter(k=>!off(days[k]))]){const o=info(days[k]),c=days[k]?.k==='p';o.cp=c?S.cp:0;o.b=c?[0,0,0]:bands(w.h,o.h,S.h1,S.h2);
+  o.g=o.b.reduce((t,v,j)=>t+v*R[j],0)+o.n*S.n+o.cp;w.cp+=o.cp;w.d[k]=o;w.h+=o.h;w.n+=o.n;w.g+=o.g;w.frais+=o.frais;o.b.forEach((v,j)=>w.b[j]+=v)}
+ return w}
+function month(s){const p=s.slice(0,7),R=rates();let h=0,n=0,frais=0,dp=0;
+ for(const k in days)if(k.startsWith(p)){const o=info(days[k]);if(days[k].k==='p')dp++;h+=o.h;n+=o.n;frais+=o.frais}
+ const b=bands(0,S.mg,S.m1,S.m2),base=b.reduce((t,v,j)=>t+v*R[j],0);
+ const e=h>S.mg?bands(S.mg,h-S.mg,S.m1,S.m2):[0,0,0];
+ const cx=dp*(S.cp-base/26);
+ return{h,n,frais,base,e,dp,cx,g:base+cx+e.reduce((t,v,j)=>t+v*R[j],0)+n*S.n+S.q}}
+function weeks(s){const p=s.slice(0,7),out=[];
+ for(let m=monday(p+'-01');m.slice(0,7)<=p;m=add(m,7)){const w=week(m),x={h:0,g:0,frais:0},ks=Object.keys(w.d).filter(k=>k.startsWith(p));
+  for(const k of ks){x.h+=w.d[k].h;x.g+=w.d[k].g;x.frais+=w.d[k].frais}
+  const a=dt(ks[0]).getDate(),z=dt(ks.at(-1)).getDate();x.t=a===z?'Le '+a:'Du '+a+' au '+z;out.push(x)}
+ return out}
+function monthEnd(s){const[y,m]=s.split('-').map(Number),d=new Date(y,m,0);while(d.getDay()===0)d.setDate(d.getDate()-1);return iso(d)}
+const net=g=>g*(1-S.d/100);
+const row=(a,v,s='',c='')=>`<div class="${c}"><dt>${a}${s?`<small>${s}</small>`:''}</dt><dd>${v}</dd></div>`;
+function lines(o){const R=rates(),N=['Heures normales','Heures à +'+S.p1+' %','Heures à +'+S.p2+' %'];
+ return(o.cp?row('Indemnité de congés payés',eur(o.cp)):'')+o.b.map((v,j)=>v>0?row(N[j],eur(v*R[j]),hm(v)+' × '+eur(R[j])):'').join('')+(o.n>0?row('Majoration de nuit',eur(o.n*S.n),hm(o.n)+' × '+eur(S.n)):'')}
+const tail=o=>row('Brut',eur(o.g))+row('Net estimé',eur(net(o.g)))+row('Frais de route',eur(o.frais),'sans cotisations')+row('Total à percevoir',eur(net(o.g)+o.frais),'','t');
+
+function hours(ks,base,top){const c={t:0,n:0,p:0,f:0,dt:0,dp:0,df:0};
+ for(const k of ks){const o=info(days[k]);if(!o.ok)continue;const q=days[k].k==='p'?'p':days[k].k==='f'?'f':'t';c[q]+=o.h;c['d'+q]++;c.n+=o.n}
+ const h=c.t+c.p+c.f,left=h<base?'Encore '+hm(base-h)+' avant '+base+' h':h<top?hm(h-base)+' au-delà de '+base+' h. Encore '+hm(top-h)+' avant +'+S.p2+' %':hm(h-top)+' à +'+S.p2+' % (au-delà de '+top+' h)';
+ return`<p class="big">${hm(h)}</p><div class="bar"><i style="width:${Math.min(100,h/top*100)}%"></i></div><p class="s" style="margin:0 0 8px">${left}</p><dl>`+row('Travail',hm(c.t),c.dt+' j')+(c.dp?row('Congés',hm(c.p),c.dp+' j'):'')+(c.df?row('Fériés',hm(c.f),c.df+' j'):'')+row('Dont heures de nuit',hm(c.n))+'</dl>'}
+function draw(){
+ const w=week(sel),o=w.d[sel],m=monday(sel),M=month(sel),R=rates();
+ $('wk').textContent=fmt(m,{day:'numeric',month:'short'})+' au '+fmt(add(m,6),{day:'numeric',month:'short'});
+ const nm=fmt(sel,{weekday:'long',day:'numeric',month:'long'}),cap=nm[0].toUpperCase()+nm.slice(1);
+ $('dn').textContent=cap;$('ft').textContent=cap;
+ $('dv').textContent=eur(net(o.g)+o.frais);$('ds').textContent=o.ok?hm(o.h)+' payées, '+eur(o.g)+' brut':'Saisissez le début et la fin de la journée';
+ $('wv').textContent=eur(net(w.g)+w.frais);$('ws').textContent=hm(w.h)+', '+eur(w.g)+' brut';
+ $('days').innerHTML=Object.keys(w.d).map(k=>`<button data-d="${k}" aria-pressed="${k===sel}"><span>${fmt(k,{weekday:'short'}).slice(0,3)}</span><b>${dt(k).getDate()}</b><span>${days[k]?.k==='p'?'congé':days[k]?.k==='f'?'férié':w.d[k].ok?hm(w.d[k].h):'–'}</span></button>`).join('');
+ $('dd').innerHTML=o.ok?lines(o)+tail(o):'<p class="s">Le calcul apparaît ici dès que vous saisissez vos horaires.</p>';
+ $('wd').innerHTML=w.h?lines(w)+tail(w):'<p class="s">Aucun jour enregistré cette semaine.</p>';
+ const mn=fmt(sel,{month:'long',year:'numeric'});$('mt').textContent=mn[0].toUpperCase()+mn.slice(1);
+ const wl=weeks(sel),any=wl.some(x=>x.h>0),fin=monthEnd(sel),done=iso(new Date())>=fin;
+ const list=wl.map(x=>row(x.t,x.h?eur(net(x.g)+x.frais):'–',x.h?hm(x.h)+', '+eur(x.g)+' brut':'aucun jour saisi')).join('');
+ const full=row('Salaire de base',eur(M.base),S.mg+' h garanties, '+hm(M.h)+' enregistrées')+[0,1,2].map(j=>M.e[j]>0?row('Heures sup. '+['','+'+S.p1+' %','+'+S.p2+' %'][j],eur(M.e[j]*R[j]),hm(M.e[j])):'').join('')+(M.dp?row('Complément congés payés',eur(M.cx),M.dp+' j : '+eur(S.cp)+' au lieu de '+eur(M.base/26)):'')+(M.n?row('Majoration de nuit',eur(M.n*S.n),hm(M.n)):'')+row('Prime qualité',eur(S.q))+tail(M);
+ $('md').innerHTML=list+(any&&done?'<h3>Total du mois</h3>'+full:'');
+ $('mp').textContent=!any?'':done?'Le total compte les '+S.mg+' h garanties et la prime qualité : ce n’est donc pas la somme exacte des semaines. Les heures sup. peuvent être payées sur le bulletin du mois suivant.':'Le total du mois apparaîtra ici le '+fmt(fin,{day:'numeric',month:'long'})+', dernier jour ouvrable du mois.';
+ const x=days[sel]||{},work=!off(x),ps=FR.filter(([k])=>o.fr[k]);
+ document.querySelectorAll('#ty button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===(off(x)?x.k:'t')));
+ $('cg').hidden=work;$('rg').hidden=x.k!=='p';$('cs').textContent='Compté '+hm(S.pd)+' pour la journée.';
+ $('hw').innerHTML=hours(Object.keys(w.d),S.h1,S.h2);
+ const mk=Object.keys(days).filter(k=>k.startsWith(sel.slice(0,7))),y=sel.slice(0,4);
+ $('hm').innerHTML=hours(mk,S.mg,S.m2)+'<dl>'+row('Congés pris en '+y,Object.keys(days).filter(k=>k.startsWith(y)&&days[k].k==='p').length+' j')+'</dl>';
+ $('au').innerHTML=o.ok&&work?row('Heures payées',hm(o.h))+row('Heures de nuit',hm(o.n),o.n?'+ '+eur(o.n*S.n)+' brut':'entre 21h et 6h')+row('Paniers et frais',eur(o.frais),ps.map(f=>f[1]).join(', ')||'aucun pour ces horaires'):'';
+ document.querySelectorAll('.w').forEach(e=>e.hidden=!work);
+ for(const[k]of FR){$('f-'+k).checked=!!o.fr[k];$('f-'+k).disabled=!o.ok;$('v-'+k).textContent=eur(S[k]);$('h-'+k).hidden=!(k in (x.f||{}))}
+ $('auto').hidden=!work||!Object.keys(x.f||{}).length;$('del').hidden=!days[sel];$('copy').hidden=!!days[sel]||!last();
+}
+function fill(){const x=days[sel]||{};$('k').value=off(x)?x.k:'t';for(const i of['a','z','b','bn'])if($(i)!==document.activeElement)$(i).value=x[i]??''}
+const last=()=>Object.keys(days).filter(k=>k<sel&&!off(days[k])&&info(days[k]).ok).sort().pop();
+function go(s){document.activeElement?.blur?.();sel=s;undo=null;$('to').value='';$('undo').hidden=true;fill();draw()}
+
+const KEY='gains-v1',q={},pend={};
+function save(id){
+ const v=id==='settings'?{...S}:days[id]?JSON.parse(JSON.stringify(days[id])):null;
+ if(!store){try{localStorage[KEY]=JSON.stringify({days,S});say('Enregistré sur ce téléphone.')}catch{say('Impossible d’enregistrer.')}return}
+ pend[id]=(pend[id]||0)+1;say('Enregistrement…');
+ q[id]=(q[id]||Promise.resolve()).then(()=>v?store.doc(id).set(v):store.doc(id).delete()).then(()=>say('Enregistré.'),()=>say('Impossible d’enregistrer. Vérifiez le réseau et modifiez à nouveau le jour.')).finally(()=>pend[id]--)}
+const say=t=>$('msg').textContent=t;
+function open(){if(!ready){ready=true;$('fs').disabled=$('ss').disabled=false}sets();fill();draw()}
+function put(x){if(x)days[sel]=x;else delete days[sel];save(sel);fill();draw()}
+
+$('fr').innerHTML=FR.map(([k,n])=>`<label class="ck"><input type="checkbox" id="f-${k}"><span>${n}<small id="h-${k}" hidden>modifié à la main</small></span><span id="v-${k}"></span></label>`).join('');
+$('ss').innerHTML=Object.keys(LAB).map(k=>`<label>${LAB[k]}<input id="s-${k}" inputmode="decimal"></label>`).join('');
+function sets(){for(const k in LAB){const e=$('s-'+k);if(e!==document.activeElement)e.value=String(S[k]).replace('.',',')}}
+$('ss').addEventListener('change',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value.replace(',','.'));if(v>=0&&isFinite(v)){S[k]=v;save('settings')}e.target.value=String(S[k]).replace('.',',');draw()});
+$('rs').onclick=()=>{if(!ready)return;S={...DEF};save('settings');sets();draw()};
+for(const i of['k','a','z','b','bn'])$(i).addEventListener('change',()=>{const x={...(days[sel]||{}),k:$('k').value,a:$('a').value,z:$('z').value,b:+$('b').value||0,bn:+$('bn').value||0};
+ if((i==='a'||i==='z')&&x.f){const f={};if(x.f.dc)f.dc=true;if(Object.keys(f).length)x.f=f;else delete x.f}
+ put(x.k==='t'&&!x.a&&!x.z&&!x.b?null:x)});
+for(const[k]of FR)$('f-'+k).addEventListener('change',e=>{const x=days[sel];put({...x,f:{...x.f,[k]:e.target.checked}})});
+$('ty').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==$('k').value){$('k').value=b.dataset.k;$('k').dispatchEvent(new Event('change'))}};
+$('ap').onclick=()=>{const to=$('to').value;if(!/^\d{4}-\d\d-\d\d$/.test(to)||to<=sel||to>add(sel,60)){say('Choisissez une date de fin après ce jour, 60 jours au maximum.');return}
+ let n=0;for(let k=add(sel,1);k<=to;k=add(k,1))if(dt(k).getDay()%6&&!days[k]){days[k]={k:'p',a:'',z:'',b:0,bn:0};save(k);n++}
+ $('to').value='';draw();if(!n)say('Aucun jour libre à ajouter.')};
+$('auto').onclick=()=>{const x={...days[sel]};delete x.f;put(x)};
+$('copy').onclick=()=>{const l=last();if(l)put(JSON.parse(JSON.stringify(days[l])))};
+$('del').onclick=()=>{undo=days[sel];put(null);$('undo').hidden=false};
+$('undo').onclick=()=>{if(undo)put(undo);undo=null;$('undo').hidden=true};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.d)};
+$('prev').onclick=()=>go(add(sel,-7));$('next').onclick=()=>go(add(sel,7));$('today').onclick=()=>go(iso(new Date()));
+sets();fill();draw();say('Ouverture de vos données…');
+
+function clean(o){const nd={},ns={...DEF};
+ for(const k in DEF)if(Number.isFinite(o?.S?.[k])&&o.S[k]>=0)ns[k]=o.S[k];
+ for(const[k,x]of Object.entries(o?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x==='object'){
+  const y={k:off(x)?x.k:'t',a:mins(x.a)===null?'':x.a,z:mins(x.z)===null?'':x.z,b:+x.b||0,bn:+x.bn||0},f={};
+  for(const[n]of FR)if(typeof x.f?.[n]==='boolean')f[n]=x.f[n];
+  if(Object.keys(f).length)y.f=f;nd[k]=y}
+ days=nd;S=ns}
+let raw=null;try{raw=localStorage[KEY]}catch{}
+try{clean(JSON.parse(raw||'{}'))}catch{}
+$('wel').hidden=!!raw;say('');open();navigator.storage?.persist?.();
+$('wgo').onclick=()=>{$('set').open=true;$('set').scrollIntoView();$('s-r').focus()};
+$('wok').onclick=()=>{save('settings');$('wel').hidden=true};
+$('bc').onclick=async()=>{const v=JSON.stringify({days,S});$('bk').value=v;try{await navigator.clipboard.writeText(v);$('bm').textContent='Sauvegarde copiée.'}catch{$('bk').select();$('bm').textContent='Sélectionnez le texte et copiez-le.'}};
+$('br').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o.days!=='object'||!o.days)throw 0;clean(o);save('settings');$('wel').hidden=true;go(sel);sets();$('bm').textContent=Object.keys(days).length+' jours restaurés.'}catch{$('bm').textContent='Ce texte n’est pas une sauvegarde valide.'}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
